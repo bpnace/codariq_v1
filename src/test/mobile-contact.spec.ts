@@ -23,6 +23,10 @@ test("mobile contact appears at one third and navigates to the contact form", as
   await expect(contact).toBeHidden();
   await scrollToFraction(page, 0.34);
   await expect(contact).toBeVisible();
+  await expect(contact).toHaveAccessibleName("Jetzt kontaktieren");
+  expect(await contact.evaluate((el) => getComputedStyle(el).animationName)).toBe("floating-contact-in");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await contact.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   expect(await contact.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
   expect((await contact.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 

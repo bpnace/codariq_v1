@@ -29,6 +29,11 @@ test("the Academy landing page is linked only in the footer and is indexable", a
   await expect(page.getByRole("link", { name: "Kurs zu AI Agents ansehen" })).toHaveAttribute("href", `${academyCatalog}/ai-agents`);
   await expect(page.getByRole("heading", { name: "Was antwortest du, wenn der Liefertermin fehlt?" })).toBeVisible();
   await expect(page.locator(".faq-item")).toHaveCount(5);
+  const courseList = page.locator(".course-list");
+  expect(await courseList.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+  await expect(page.locator(".topic-visual")).toHaveCount(3);
+  await expect(page.locator("#rag-und-ki-antworten .topic-flow li")).toHaveText(["Frage", "Quelle", "Antwort"]);
+
   await page.getByRole("navigation", { name: "Themen der Akademie" }).getByRole("link", { name: "RAG und Evals" }).click();
   await expect(page).toHaveURL(/#rag-und-ki-antworten$/);
   await expect(page.locator("#rag-und-ki-antworten")).toBeVisible();
