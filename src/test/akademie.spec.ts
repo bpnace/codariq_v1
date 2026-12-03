@@ -25,7 +25,7 @@ test("the Academy landing page is linked only in the footer and is indexable", a
   await expect(page.getByRole("heading", { level: 1, name: "Kostenlose KI-Kurse mit Aufgaben zum Ausprobieren" })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://codariq.de/akademie");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
-  await expect(page.getByRole("link", { name: "Kostenlose Kurse ansehen" })).toHaveAttribute("href", academyCatalog);
+  await expect(page.getByRole("link", { name: "Kurse ansehen" })).toHaveAttribute("href", academyCatalog);
   await expect(page.getByRole("link", { name: "Kurs zu AI Agents ansehen" })).toHaveAttribute("href", `${academyCatalog}/ai-agents`);
   await expect(page.getByRole("heading", { name: "Was antwortest du, wenn der Liefertermin fehlt?" })).toBeVisible();
   await expect(page.locator(".faq-item")).toHaveCount(5);

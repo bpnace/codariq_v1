@@ -2,7 +2,7 @@
   "pageTitle": "Freie KI-Akademie | Kostenlose KI-Kurse auf Deutsch",
   "description": "Kostenlose KI-Kurse auf Deutsch mit Quiz, Beispieldaten und Praxisübungen. Lerne, wie KI-Piloten, Prozessautomatisierung, Agenten und RAG funktionieren.",
   "heroTitle": "Kostenlose KI-Kurse mit Aufgaben zum Ausprobieren",
-  "intro": "In der Freien KI-Akademie von CODARIQ arbeitest du dich von der ersten Aufgabe bis zum eigenen Projekt vor. Du liest eine Lektion, prüfst dein Verständnis im Quiz und probierst den Ablauf mit Beispieldaten aus. Zum Einstieg kannst du einen KI-Piloten planen; für den technischen Ausbau gibt es Kurse zu Agenten und KI Engineering.",
+  "intro": "Mit Lektionen, Quizfragen und Beispieldaten arbeitest du dich von der ersten Aufgabe bis zum eigenen Projekt vor.",
   "practiceTitle": "Was antwortest du, wenn der Liefertermin fehlt?",
   "practiceExample": "Ein Kunde fragt, wann seine Bestellung ankommt. Der KI-Entwurf nennt einen Termin, aber im Auftragsstand ist kein Datum bestätigt. Du vergleichst beide Texte und entscheidest, ob du intern nachfragst oder nur den belegten Stand zurückmeldest. In der Übung hältst du fest, welche Quelle für den Termin zählt und wer den Versand freigibt. Alle Angaben im Beispiel sind erfunden.",
   "topics": [
