@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import copy from "../data/akademie-copy.json";
 
 const academy = "https://freie-ki-akademie.vercel.app";
 const catalog = `${academy}/kurse/oeffentlich`;
@@ -27,6 +28,12 @@ const courses = [
   },
 ];
 
+const topicLinks = [
+  { id: "ki-pilot-und-workflows", label: "Prozessautomatisierung", href: `${catalog}/prozessautomatisierung`, link: "Prozessautomatisierung üben" },
+  { id: "ki-agenten-und-orchestrierung", label: "KI-Agenten und Orchestrierung", href: `${catalog}/ai-agents`, link: "KI-Agenten vertiefen" },
+  { id: "rag-und-ki-antworten", label: "RAG und Evals", href: `${catalog}/ki-engineering`, link: "KI Engineering vertiefen" },
+];
+
 const stages = [
   { title: "Lektion bearbeiten", text: "Das Konzept an einem konkreten Fall verstehen." },
   { title: "Wissen prüfen", text: "Im Quiz testen, ob du es anwenden kannst." },
@@ -35,16 +42,16 @@ const stages = [
 ---
 
 <Base
-  title="Freie KI-Akademie: Kostenlose KI-Kurse | CODARIQ"
-  description="Lerne generative KI, KI-Agenten und KI Engineering mit kostenlosen deutschsprachigen Kursen, Quizfragen und Praxisprojekten. Öffentliche Lektionen ohne Anmeldung."
+  title={copy.pageTitle}
+  description={copy.description}
   forceNavSolid
 >
   <div class="academy-page">
     <section class="academy-hero" aria-labelledby="academy-title">
       <div>
         <p class="eyebrow">Freie KI-Akademie von CODARIQ</p>
-        <h1 id="academy-title">KI lernen.<br /> Am eigenen Projekt.</h1>
-        <p class="intro">Von der ersten Aufgabe mit KI bis zum steuerbaren Agenten: Lerne in deinem Tempo, prüfe dein Wissen und probiere die Konzepte mit eigenen Übungen aus.</p>
+        <h1 id="academy-title">{copy.heroTitle}</h1>
+        <p class="intro">{copy.intro}</p>
         <a class="academy-button" href={catalog}>Kostenlose Kurse ansehen <span aria-hidden="true">↗</span></a>
         <p class="access-note">Auf Deutsch · Öffentliche Lektionen ohne Anmeldung</p>
       </div>
@@ -62,7 +69,7 @@ const stages = [
     </section>
 
     <section class="academy-paths" aria-labelledby="academy-paths-title">
-      <p class="eyebrow">Drei Angebote aus dem Katalog</p>
+      <p class="eyebrow">Aus dem Kurskatalog</p>
       <h2 id="academy-paths-title">Was willst du lernen?</h2>
       <ul class="course-list" role="list">
         {courses.map((course) => (
@@ -74,6 +81,41 @@ const stages = [
           </li>
         ))}
       </ul>
+    </section>
+
+    <section class="academy-practice" aria-labelledby="academy-practice-title">
+      <div class="practice-box">
+        <p class="eyebrow">Ein fiktiver Fall aus dem Kundenservice</p>
+        <h2 id="academy-practice-title">{copy.practiceTitle}</h2>
+        <p>{copy.practiceExample}</p>
+        <a class="academy-text-link" href={`${academy}/akademie/ki-pilot`}>KI-Pilot mit Arbeitsbogen bearbeiten <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="academy-topics" aria-labelledby="academy-topics-title">
+      <h2 id="academy-topics-title">Themen zum Vertiefen</h2>
+      <nav class="topic-nav" aria-label="Themen der Akademie">
+        {topicLinks.map((topic) => <a href={`#${topic.id}`}>{topic.label}</a>)}
+      </nav>
+      <div class="topic-list">
+        {topicLinks.map((topic, index) => (
+          <article id={topic.id}>
+            <h3>{copy.topics[index].title}</h3>
+            <p>{copy.topics[index].body}</p>
+            <a class="academy-text-link" href={topic.href}>{topic.link} <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="academy-faq" aria-labelledby="academy-faq-title">
+      <h2 id="academy-faq-title">Fragen zur Freien KI-Akademie</h2>
+      {copy.faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
     </section>
   </div>
 </Base>
@@ -87,8 +129,7 @@ const stages = [
     color: var(--academy-ink);
     background: #f7fafc;
   }
-  .academy-hero,
-  .academy-paths {
+  .academy-hero, .academy-paths, .academy-practice, .academy-topics, .academy-faq {
     width: min(1120px, calc(100% - 3rem));
     margin-inline: auto;
   }
@@ -108,7 +149,7 @@ const stages = [
     text-transform: uppercase;
   }
   h1, h2, h3 { margin: 0; font-weight: 730; }
-  h1 { font-size: clamp(2.65rem, 6.35vw, 5.2rem); line-height: 1.02; letter-spacing: -0.06em; }
+  h1 { font-size: clamp(2.4rem, 5.3vw, 4.65rem); line-height: 1.04; letter-spacing: -0.055em; text-wrap: balance; overflow-wrap: anywhere; }
   h2 { font-size: clamp(1.7rem, 3.8vw, 2.85rem); line-height: 1.1; letter-spacing: -0.035em; }
   h3 { font-size: 1.19rem; line-height: 1.25; }
   .intro {
@@ -190,8 +231,55 @@ const stages = [
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  .academy-practice, .academy-topics, .academy-faq { padding-block: 0 3.5rem; }
+  .practice-box {
+    border: 1px solid var(--academy-line);
+    border-radius: 0.9rem;
+    background: #eaf5f2;
+    padding: clamp(1.2rem, 3.6vw, 2.4rem);
+  }
+  .practice-box p:not(.eyebrow), .topic-list p, .faq-item p {
+    max-width: 72ch;
+    margin: 0.75rem 0 0;
+    color: var(--academy-text);
+    line-height: 1.65;
+  }
+  .academy-text-link {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    margin-top: 0.55rem;
+    font-weight: 700;
+    color: var(--academy-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .topic-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem 1.5rem; }
+  .topic-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--academy-line);
+    border-radius: 2rem;
+    background: #eaf5f2;
+    color: var(--academy-accent);
+    font-weight: 660;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .topic-list article, .faq-item {
+    padding-block: 1rem;
+    border-top: 1px solid var(--academy-line);
+    scroll-margin-top: 6rem;
+  }
+  .academy-faq h2 { margin-bottom: 1.25rem; }
   @media (max-width: 760px) {
-    .academy-hero, .academy-paths { width: min(1120px, calc(100% - 2rem)); }
+    .academy-hero, .academy-paths, .academy-practice, .academy-topics, .academy-faq {
+      width: min(1120px, calc(100% - 2rem));
+    }
     .academy-hero, .course-list { grid-template-columns: minmax(0, 1fr); }
     .academy-hero { padding-top: 6rem; }
     .academy-paths { padding-bottom: 3rem; }

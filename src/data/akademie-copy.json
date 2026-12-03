@@ -1,0 +1,44 @@
+{
+  "pageTitle": "Freie KI-Akademie | Kostenlose KI-Kurse auf Deutsch",
+  "description": "Kostenlose KI-Kurse auf Deutsch mit Quiz, Beispieldaten und Praxisübungen. Lerne, wie KI-Piloten, Prozessautomatisierung, Agenten und RAG funktionieren.",
+  "heroTitle": "Kostenlose KI-Kurse mit Aufgaben zum Ausprobieren",
+  "intro": "In der Freien KI-Akademie von CODARIQ arbeitest du dich von der ersten Aufgabe bis zum eigenen Projekt vor. Du liest eine Lektion, prüfst dein Verständnis im Quiz und probierst den Ablauf mit Beispieldaten aus. Zum Einstieg kannst du einen KI-Piloten planen; für den technischen Ausbau gibt es Kurse zu Agenten und KI Engineering.",
+  "practiceTitle": "Was antwortest du, wenn der Liefertermin fehlt?",
+  "practiceExample": "Ein Kunde fragt, wann seine Bestellung ankommt. Der KI-Entwurf nennt einen Termin, aber im Auftragsstand ist kein Datum bestätigt. Du vergleichst beide Texte und entscheidest, ob du intern nachfragst oder nur den belegten Stand zurückmeldest. In der Übung hältst du fest, welche Quelle für den Termin zählt und wer den Versand freigibt. Alle Angaben im Beispiel sind erfunden.",
+  "topics": [
+    {
+      "title": "KI-Pilot und Prozessautomatisierung für kleine Teams",
+      "body": "Du grenzt einen Arbeitsvorgang für einen KI-Piloten ein und legst fest, woran du das Ergebnis misst und wer es freigibt. Für die Abnahme gibt es einen Entscheidungsbogen. Im Kurs zur Prozessautomatisierung kommt ein anderes Werkzeug dazu. Du liest das Ereignisprotokoll einer Rechnungsfreigabe und prüfst, an welcher Übergabe ein Vorgang hängen bleibt und wie er wieder aufgenommen werden kann."
+    },
+    {
+      "title": "KI-Agenten und Orchestrierung mit kontrollierten Übergaben",
+      "body": "Im Kurs AI Agents lernst du, wie ein Agent Werkzeuge einsetzt, einen Zwischenstand speichert und Aufgaben übergibt. Nach einer Unterbrechung prüfst du, welche Angaben noch gelten, bevor der Lauf weitergehen darf. In einer zweiten Übung machst du aus einem Fehler einen Regressionstest. Damit kannst du bei späteren Änderungen prüfen, ob der Fehler wieder auftritt."
+    },
+    {
+      "title": "RAG verstehen und KI-Antworten mit Quellen prüfen",
+      "body": "Ein RAG-System sucht zuerst in bereitgestellten Dokumenten und nutzt die gefundenen Stellen für seine Antwort. Im Kurs KI Engineering baust du dazu einen Testfall für eine häufige Frage. Du vergleichst die Antwort mit ihren Fundstellen und prüfst auch einen Fall, in dem der Beleg fehlt. Solche wiederholbaren Prüfungen heißen Evals."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Kann ich die deutschsprachigen KI-Kurse kostenlos und ohne Anmeldung nutzen?",
+      "answer": "Ja, der öffentliche Kurskatalog und die zugänglichen Lektionen sind kostenlos. Du kannst direkt mit einer Lektion anfangen; ein Konto ist erst nötig, wenn du deinen Lernstand im Konto speichern möchtest."
+    },
+    {
+      "question": "Kann ich KI ohne Programmieren lernen?",
+      "answer": "Ja. Beim KI-Pilotkurs kannst du mit einem Arbeitsblatt und einem beschriebenen Vorgang beginnen. Für technische Praxisprojekte brauchst du je nach Modul lokale Werkzeuge oder Python."
+    },
+    {
+      "question": "Woran erkenne ich, ob ein KI-Agent nach einem Fehler weiterlaufen darf?",
+      "answer": "Prüfe, welche Schritte vor dem Abbruch fertig waren, welche Angaben sich geändert haben und ob noch eine Freigabe fehlt. Im Kurs vergleichst du den gespeicherten Stand mit dem aktuellen Auftrag, bevor du den Lauf fortsetzt."
+    },
+    {
+      "question": "Welche Materialien und Quiz kann ich nutzen?",
+      "answer": "In den Lektionen prüfst du dein Verständnis mit Quizfragen. Je nach Modul gibt es Arbeitsblätter, Beispieldaten oder ein Lernpaket, mit dem du eine Aufgabe auf deinem Rechner weiterbearbeiten kannst."
+    },
+    {
+      "question": "Passen die Kurse für Selbstständige und kleine Teams?",
+      "answer": "Ja, zum Beispiel wenn du in einem kleinen Team einen Ablauf aus dem Kundenservice oder der Rechnungsfreigabe prüfen willst. Nimm einen Vorgang mit einem sichtbaren Ergebnis. Dann kannst du im Pilotkurs aufschreiben, woran ihr den Test später abnehmt."
+    }
+  ]
+}
