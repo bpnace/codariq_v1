@@ -451,6 +451,33 @@ const ccm19ScriptSrc =
       }
     </style>
 
+    <style is:inline data-codariq-mobile-header>
+      @media (width < 40rem) {
+        #main-nav {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+        }
+        #main-nav [data-nav-slot="menu"] {
+          grid-column: 1;
+          justify-self: start;
+        }
+        #main-nav [data-nav-slot="logo"] {
+          grid-column: 2;
+          justify-self: center;
+        }
+        #main-nav [data-nav-slot="actions"] {
+          grid-column: 3;
+          justify-self: end;
+        }
+        #mobile-menu-button {
+          display: grid;
+          place-items: center;
+          min-inline-size: 44px;
+          min-block-size: 44px;
+        }
+      }
+    </style>
+
     <!-- Enhanced Structured Data -->
     <!-- WebSite Schema -->
     <script type="application/ld+json">
@@ -767,8 +794,44 @@ const ccm19ScriptSrc =
           class="max-w-8xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-16 h-14 sm:h-16 flex items-center justify-between sm:grid sm:grid-cols-3 relative"
           id="main-nav"
         >
-          <!-- Left: Logo -->
-          <div class="flex items-center justify-start">
+          <!-- Mobile: Menu on the left -->
+          <div class="sm:hidden" data-nav-slot="menu">
+            <button
+              id="mobile-menu-button"
+              class="p-2 text-[#0b1220] hover:text-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#14b8a6] rounded-md"
+              aria-label="Menu öffnen"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              <svg
+                class="menu-icon w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+              <svg
+                class="close-icon hidden w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Logo: Left on desktop, centered on mobile -->
+          <div class="flex items-center justify-start" data-nav-slot="logo">
             <a href="/" class="hover:opacity-90 transition-all duration-300">
               <img
                 id="nav-logo"
@@ -810,43 +873,8 @@ const ccm19ScriptSrc =
             >
           </div>
 
-          <!-- Mobile: Centered Burger Menu -->
-          <div class="absolute left-1/2 -translate-x-1/2 sm:hidden">
-            <button
-              id="mobile-menu-button"
-              class="p-2 text-[#0b1220] hover:text-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#14b8a6] rounded-md"
-              aria-label="Menu öffnen"
-              aria-expanded="false"
-            >
-              <svg
-                class="menu-icon w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 6h16M4 12h16M4 18h16"></path>
-              </svg>
-              <svg
-                class="close-icon hidden w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
-            </button>
-          </div>
-
           <!-- Right: Social Icons + CTA Button -->
-          <div class="flex items-center justify-end gap-4">
+          <div class="flex items-center justify-end gap-4" data-nav-slot="actions">
             <!-- Social Icons (Desktop only) -->
             <div class="hidden md:flex items-center gap-3">
               <!-- LinkedIn Icon -->
