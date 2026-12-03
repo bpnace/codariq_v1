@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+
+const academyCatalog = "https://freie-ki-akademie.vercel.app/kurse/oeffentlich";
+
+test("the Academy landing page is linked only in the footer and is indexable", async ({ page }) => {
+  // The page and all links must work as server-generated HTML.
+  await page.route(/https?:\/\/[^/]+\//, async (route) => {
+    const { hostname } = new URL(route.request().url());
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      await route.continue();
+    } else {
+      await route.abort();
+    }
+  });
+
+  for (const path of ["/", "/blog", "/ki-wissensmanagement"]) {
+    const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+    expect(response?.ok()).toBe(true);
+    await expect(page.locator('a[href="/akademie"]')).toHaveCount(1);
+    await expect(page.locator('footer a[href="/akademie"]')).toHaveCount(1);
+  }
+
+  await page.locator('footer a[href="/akademie"]').click();
+  await expect(page).toHaveURL(/\/akademie$/);
+  await expect(page.getByRole("heading", { level: 1, name: /KI lernen.*Am eigenen Projekt/ })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://codariq.de/akademie");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+  await expect(page.getByRole("link", { name: "Kostenlose Kurse ansehen" })).toHaveAttribute("href", academyCatalog);
+  await expect(page.getByRole("link", { name: "Kurs zu AI Agents ansehen" })).toHaveAttribute("href", `${academyCatalog}/ai-agents`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

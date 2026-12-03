@@ -1,0 +1,199 @@
+---
+import Base from "../layouts/Base.astro";
+
+const academy = "https://freie-ki-akademie.vercel.app";
+const catalog = `${academy}/kurse/oeffentlich`;
+const courses = [
+  {
+    label: "Für Teams und Einsteiger",
+    title: "Einen KI-Piloten planen",
+    description: "Wähle eine Aufgabe aus deinem Arbeitsalltag. Lege fest, woran du erkennst, ob der Einsatz hilft und wann ein Mensch entscheiden muss.",
+    href: `${academy}/akademie/ki-pilot`,
+    link: "KI-Pilot bearbeiten",
+  },
+  {
+    label: "Für angehende Agenten-Entwickler",
+    title: "AI Agents",
+    description: "Lerne, wie Agenten Werkzeuge nutzen, Aufgaben übergeben und nach einem unterbrochenen Lauf sicher weiterarbeiten.",
+    href: `${catalog}/ai-agents`,
+    link: "Kurs zu AI Agents ansehen",
+  },
+  {
+    label: "Für technische Teams",
+    title: "KI Engineering",
+    description: "Baue einen Testfall für KI-Antworten, prüfe die Belege und entscheide anhand der Ergebnisse, ob eine Anwendung bereit für den Einsatz ist.",
+    href: `${catalog}/ki-engineering`,
+    link: "Kurs zu KI Engineering ansehen",
+  },
+];
+
+const stages = [
+  { title: "Lektion bearbeiten", text: "Das Konzept an einem konkreten Fall verstehen." },
+  { title: "Wissen prüfen", text: "Im Quiz testen, ob du es anwenden kannst." },
+  { title: "Selbst ausprobieren", text: "Mit Arbeitsblättern, Beispieldaten oder einem lokalen Projekt üben." },
+];
+---
+
+<Base
+  title="Freie KI-Akademie: Kostenlose KI-Kurse | CODARIQ"
+  description="Lerne generative KI, KI-Agenten und KI Engineering mit kostenlosen deutschsprachigen Kursen, Quizfragen und Praxisprojekten. Öffentliche Lektionen ohne Anmeldung."
+  forceNavSolid
+>
+  <div class="academy-page">
+    <section class="academy-hero" aria-labelledby="academy-title">
+      <div>
+        <p class="eyebrow">Freie KI-Akademie von CODARIQ</p>
+        <h1 id="academy-title">KI lernen.<br /> Am eigenen Projekt.</h1>
+        <p class="intro">Von der ersten Aufgabe mit KI bis zum steuerbaren Agenten: Lerne in deinem Tempo, prüfe dein Wissen und probiere die Konzepte mit eigenen Übungen aus.</p>
+        <a class="academy-button" href={catalog}>Kostenlose Kurse ansehen <span aria-hidden="true">↗</span></a>
+        <p class="access-note">Auf Deutsch · Öffentliche Lektionen ohne Anmeldung</p>
+      </div>
+      <aside class="learning-preview" aria-labelledby="learning-preview-title">
+        <h2 id="learning-preview-title">So lernst du</h2>
+        <ol>
+          {stages.map((stage, index) => (
+            <li>
+              <span class="step-number" aria-hidden="true">0{index + 1}</span>
+              <div><h3>{stage.title}</h3><p>{stage.text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </section>
+
+    <section class="academy-paths" aria-labelledby="academy-paths-title">
+      <p class="eyebrow">Drei Angebote aus dem Katalog</p>
+      <h2 id="academy-paths-title">Was willst du lernen?</h2>
+      <ul class="course-list" role="list">
+        {courses.map((course) => (
+          <li>
+            <p class="course-label">{course.label}</p>
+            <h3>{course.title}</h3>
+            <p class="course-description">{course.description}</p>
+            <a href={course.href}>{course.link} <span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .academy-page {
+    --academy-ink: #0b1220;
+    --academy-text: #3a4b5e;
+    --academy-accent: #10584e;
+    --academy-line: #c9dedb;
+    color: var(--academy-ink);
+    background: #f7fafc;
+  }
+  .academy-hero,
+  .academy-paths {
+    width: min(1120px, calc(100% - 3rem));
+    margin-inline: auto;
+  }
+  .academy-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+    padding-block: clamp(7rem, 13vw, 10.5rem) clamp(3rem, 8vw, 6rem);
+  }
+  .eyebrow {
+    margin: 0 0 0.85rem;
+    color: var(--academy-accent);
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 0.105em;
+    text-transform: uppercase;
+  }
+  h1, h2, h3 { margin: 0; font-weight: 730; }
+  h1 { font-size: clamp(2.65rem, 6.35vw, 5.2rem); line-height: 1.02; letter-spacing: -0.06em; }
+  h2 { font-size: clamp(1.7rem, 3.8vw, 2.85rem); line-height: 1.1; letter-spacing: -0.035em; }
+  h3 { font-size: 1.19rem; line-height: 1.25; }
+  .intro {
+    margin: 1.3rem 0 1.6rem;
+    max-width: 46ch;
+    color: var(--academy-text);
+    font-size: clamp(1.06rem, 1.8vw, 1.23rem);
+    line-height: 1.6;
+  }
+  .academy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 0.55rem;
+    background: #0b1220;
+    color: #fff;
+    font-weight: 690;
+    text-decoration: none;
+  }
+  .academy-button:hover { background: #164b46; }
+  .academy-page a:focus-visible { outline: 3px solid #087c6a; outline-offset: 4px; }
+  .access-note { margin: 0.75rem 0 0; color: var(--academy-text); font-size: 0.87rem; }
+  .learning-preview {
+    background: #eaf5f2;
+    border: 1px solid var(--academy-line);
+    border-radius: 1rem;
+    padding: clamp(1.1rem, 3.8vw, 2.5rem);
+  }
+  .learning-preview h2 { font-size: 1.5rem; }
+  .learning-preview ol { list-style: none; padding: 0; margin: 1rem 0 0; }
+  .learning-preview li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.65rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--academy-line);
+  }
+  .learning-preview li:last-child { padding-bottom: 0; }
+  .learning-preview p { margin: 0.25rem 0 0; }
+  .learning-preview p, .course-description { color: var(--academy-text); line-height: 1.55; }
+  .step-number {
+    color: var(--academy-accent);
+    font-size: 0.86rem;
+    font-weight: 720;
+    font-variant-numeric: tabular-nums;
+    align-self: start;
+  }
+  .academy-paths { border-top: 1px solid var(--academy-line); padding-block: 2.5rem 5rem; }
+  .course-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0 0;
+  }
+  .course-list li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    background: white;
+    border: 1px solid var(--academy-line);
+    border-radius: 0.75rem;
+  }
+  .course-label { color: var(--academy-accent); margin: 0 0 0.45rem; font-size: 0.8rem; font-weight: 700; }
+  .course-description { margin: 0.7rem 0 0.65rem; }
+  .course-list a {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin-top: auto;
+    font-weight: 700;
+    color: var(--academy-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (max-width: 760px) {
+    .academy-hero, .academy-paths { width: min(1120px, calc(100% - 2rem)); }
+    .academy-hero, .course-list { grid-template-columns: minmax(0, 1fr); }
+    .academy-hero { padding-top: 6rem; }
+    .academy-paths { padding-bottom: 3rem; }
+  }
+</style>
