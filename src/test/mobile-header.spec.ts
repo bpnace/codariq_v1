@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the shared mobile header centers the brand and retains working navigation", async ({ page }) => {
   await page.route(/https?:\/\/[^/]+\//, (route) =>
-    new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort(),
+    ["127.0.0.1", "localhost"].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
   );
 
   for (const width of [320, 393, 639]) {
@@ -18,7 +18,7 @@ test("the shared mobile header centers the brand and retains working navigation"
       expect(Math.abs(l!.x + l!.width / 2 - width / 2)).toBeLessThan(1);
       expect(m!.width).toBeGreaterThanOrEqual(44);
       expect(m!.height).toBeGreaterThanOrEqual(44);
-      await expect(contact).toHaveAttribute("href", "/#final-cta");
+      await expect(contact).toHaveAttribute("href", "/#contact-form");
     }
   }
 
@@ -29,8 +29,8 @@ test("the shared mobile header centers the brand and retains working navigation"
   await page.locator("#mobile-menu-button").click();
   await expect(page.locator("#mobile-menu")).toBeHidden();
   await page.locator("#main-nav").getByRole("link", { name: "Kontakt", exact: true }).click();
-  await expect(page).toHaveURL(/\/#final-cta$/);
-  await expect(page.locator("#final-cta")).toBeVisible();
+  await expect(page).toHaveURL(/\/#contact-form$/);
+  await expect(page.locator("#contact-form")).toBeVisible();
 });
 
 test("desktop keeps its three original groups", async ({ page }) => {
@@ -38,7 +38,7 @@ test("desktop keeps its three original groups", async ({ page }) => {
   await page.goto("/akademie", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#mobile-menu-button")).toBeHidden();
   await expect(page.locator("#nav-links")).toBeVisible();
-  await expect(page.locator("#main-nav").getByRole("link", { name: "Termin buchen" })).toBeVisible();
+  await expect(page.locator("#main-nav").getByRole("link", { name: "Kontakt aufnehmen" })).toBeVisible();
   const logo = await page.locator("#nav-logo").boundingBox();
   const nav = await page.locator("#nav-links").boundingBox();
   expect(logo!.x + logo!.width).toBeLessThan(nav!.x);

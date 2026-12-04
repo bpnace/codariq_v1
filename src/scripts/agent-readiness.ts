@@ -967,8 +967,7 @@ const init = () => {
     const firstName = state.userInfo.name.trim().split(/\s+/)[0] || "du";
     const topRecommendation =
       recommendations[0]?.title || "Ablauf in der Tiefe prüfen";
-    const bookingUrl =
-      "https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true";
+    const bookingUrl = "https://codariq.de/#contact-form";
     const servicesUrl = "https://codariq.de/#benefits";
     const faqUrl = "https://codariq.de/faq";
 
@@ -987,7 +986,7 @@ const init = () => {
         "Für eine belastbare Entscheidung prüfen wir den Arbeitsbereich in der Tiefe: Aufgaben, Datenquellen, Entscheidungspunkte, Freigaben, Risiken und erste Testfälle. Danach weißt du, ob ein Agent wirklich gebraucht wird, wo er Arbeit abnehmen darf und was vor dem Betrieb festgelegt werden muss.",
         "Diese Einschätzung ersetzt keine Rechtsberatung. Datenschutz, EU AI Act, Kontrolle und geregelte Übergaben gehören aber von Anfang an in die Prüfung.",
         `Leistungen ansehen: ${servicesUrl}`,
-        `Termin buchen: ${bookingUrl}`,
+        `Kontakt aufnehmen: ${bookingUrl}`,
         `FAQ öffnen: ${faqUrl}`,
         "Wir freuen uns auf die Zusammenarbeit.",
         "Dein Codariq Team",
@@ -1002,7 +1001,7 @@ const init = () => {
         url: servicesUrl,
       },
       secondaryCta: {
-        label: "Termin buchen",
+        label: "Kontakt aufnehmen",
         url: bookingUrl,
       },
       faqCta: {

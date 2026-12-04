@@ -14,9 +14,6 @@ const {
   description = "Erzähle uns, was dein persönlicher Agent können sollte. Egal ob Anfragen vorbereiten, Wissen abrufen oder Daten prüfen. Wir melden uns innerhalb von 24 Stunden mit einer ersten Einschätzung zurück.",
   primaryCTA = "Anfrage senden",
 } = Astro.props;
-
-const bookingUrl =
-  "https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true";
 ---
 
 <section id="final-cta" data-enterprise-section class="secure-contact">
@@ -34,7 +31,7 @@ const bookingUrl =
     </div>
 
     <div class="secure-contact__form enterprise-card enterprise-reveal">
-      <form action="#" method="POST" id="contact-form" novalidate>
+      <form action="#" method="POST" id="contact-form" style="scroll-margin-top: 6rem" novalidate>
         <fieldset>
           <legend>Problemfälle schildern</legend>
 
@@ -175,36 +172,10 @@ const bookingUrl =
             </div>
           </div>
 
-          <div class="secure-action-row">
+          <div class="secure-action-row" style="grid-template-columns: minmax(0, 1fr)">
             <button type="submit" class="secure-submit cta-button">
               <span class="cta-button-text">{primaryCTA}</span>
             </button>
-
-            <div class="secure-action-divider" aria-hidden="true"></div>
-
-            <div
-              class="secure-calendar-action"
-              data-calendar-schedule-url={bookingUrl}
-            >
-              <a
-                href={bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="30 min Potenzialgespräch über Google Calendar buchen"
-              >
-                <img
-                  class="secure-calendar-action__icon"
-                  src="/images/logos/google-calendar.svg"
-                  width="48"
-                  height="48"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span>Termin buchen</span>
-              </a>
-            </div>
           </div>
 
           <p

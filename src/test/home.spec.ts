@@ -1211,11 +1211,9 @@ test("testimonial cards blur in with a randomized order", async ({ page }) => {
   );
 });
 
-test("final cta keeps form submit separate from calendar booking", async ({
+test("final cta submits the contact form without an external calendar", async ({
   page,
 }) => {
-  const scheduleUrl =
-    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true";
   const submittedPayloads: FinalCtaSubmissionPayload[] = [];
   await page.route("**/webhook-proxy.php", async (route) => {
     submittedPayloads.push(
@@ -1265,10 +1263,6 @@ test("final cta keeps form submit separate from calendar booking", async ({
         actionRow: rectOfElement(
           formElement.querySelector(".secure-action-row"),
           "action row",
-        ),
-        calendar: rectOfElement(
-          formElement.querySelector(".secure-calendar-action"),
-          "calendar action",
         ),
         card: rectOfElement(card, "form card"),
         privacy: rectOfElement(
@@ -1344,31 +1338,11 @@ test("final cta keeps form submit separate from calendar booking", async ({
     ),
   ).toHaveCount(0);
 
-  const schedulingButton = form.getByRole("link", {
-    name: "30 min Potenzialgespräch über Google Calendar buchen",
-  });
-  await expect(schedulingButton).toBeVisible();
-  await expect(schedulingButton).toHaveAttribute("href", scheduleUrl);
-  await expect(schedulingButton).toHaveAttribute("target", "_blank");
-  await expect(
-    schedulingButton.locator("img.secure-calendar-action__icon"),
-  ).toHaveCSS("width", "28px");
-  await expect(schedulingButton).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
-  );
-  await expect(schedulingButton).toHaveCSS("color", "rgb(15, 118, 110)");
-  await expect(form.locator(".secure-action-divider")).toBeVisible();
   await expect(form.locator(".secure-messages")).toHaveCount(0);
   await expect(
     form.locator('a[href*="calendar.google.com/calendar/appointments"]'),
-  ).toHaveCount(1);
-
-  await expect(
-    form.locator('button[type="submit"]', {
-      hasText: "Termin buchen",
-    }),
   ).toHaveCount(0);
+  await expect(form.locator("[data-calendar-schedule-url]")).toHaveCount(0);
 
   const errorAnimation = submitButton.evaluate(
     (button) =>
@@ -1466,24 +1440,14 @@ test("final cta keeps form submit separate from calendar booking", async ({
   await expect(form.getByText("Danke! Ich melde mich bei dir.")).toHaveCount(0);
 });
 
-test("final cta uses the google calendar logo", async ({ page }) => {
+test("desktop contact CTA leads directly to the contact form", async ({ page }) => {
   await page.goto("/");
-
-  const schedulingButton = page.locator("#final-cta").getByRole("link", {
-    name: "30 min Potenzialgespräch über Google Calendar buchen",
-  });
-  await schedulingButton.scrollIntoViewIfNeeded();
-  await expect(schedulingButton).toBeVisible();
-
-  const icon = schedulingButton.locator("img.secure-calendar-action__icon");
-  await expect(icon).toHaveAttribute(
-    "src",
-    "/images/logos/google-calendar.svg",
-  );
-  await expect(icon).toHaveAttribute("width", "48");
-  await expect(icon).toHaveAttribute("height", "48");
-  await expect(icon).toHaveCSS("width", "28px");
-  await expect(icon).toHaveCSS("height", "28px");
+  const cta = page.locator('#main-nav a[href="/#contact-form"]');
+  await expect(cta).toBeVisible();
+  await expect(cta).toContainText("Kontakt aufnehmen");
+  await cta.click();
+  await expect(page).toHaveURL(/\/#contact-form$/);
+  await expect(page.locator("#contact-form")).toBeVisible();
 });
 
 test("final cta keeps response feedback static for reduced motion", async ({
