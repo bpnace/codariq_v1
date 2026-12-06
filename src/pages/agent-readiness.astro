@@ -4,9 +4,9 @@ import path from "node:path";
 import Base from "../layouts/Base.astro";
 
 const pageTitle =
-  "codariq KI-Check: KI-Integration, Agentenpotenzial und Prüfbedarf";
+  "codariq Agenten-Check: Agentenpotenzial, Daten und Prüfbedarf";
 const pageDescription =
-  "Prüfe in sechs Fragen, ob KI-Integration oder ein KI-Agent für E-Mail, Dokumente, CRM, Reporting oder Backoffice sinnvoll ist und welche DSGVO- oder EU-AI-Act-Fragen vorher geklärt werden müssen.";
+  "Prüfe in sechs Fragen, welcher wiederkehrende Ablauf für einen kontrollierten Agenten geeignet ist, welche Daten betroffen sind und welche DSGVO- oder EU-AI-Act-Fragen vorher geregelt werden müssen.";
 const pageKeywords =
   "KI Integration, KI-Integration, KI Integration bestehende Systeme, KI Integration Prozesse, CRM Integration mit bestehenden Tools, Agenteninitiativen priorisieren, KI Agenten Check, KI Agenten KMU";
 const quizEntry = path.resolve(process.cwd(), "src/scripts/agent-readiness.ts");
@@ -38,10 +38,14 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
       <div class="agent-check-compact enterprise-reveal">
         <div>
           <p class="agent-check-kicker">Codariq KI-Check</p>
-          <h1 id="agent-check-title">Braucht dein Unternehmen dafür KI?</h1>
+          <h1 id="agent-check-title">
+            Welcher Ablauf braucht zuerst einen Agenten?
+          </h1>
           <p>
-            Sechs kurze Fragen zu Ablauf, Wiederholung, Daten und heutiger
-            KI-Nutzung. Danach bekommst du eine erste Einschätzung per E-Mail.
+            Sechs Fragen zu deinem Ablauf, den verwendeten Programmen und den
+            nötigen Freigaben. Du siehst sofort eine erste Einschätzung. Die
+            ausführliche Auswertung mit einer Projektidee kannst du dir per
+            E-Mail schicken lassen.
           </p>
         </div>
         <div class="agent-check-facts" aria-label="Checkumfang">
@@ -58,7 +62,8 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
               <span class="quiz-step-label" id="quiz-step-label"
                 >Frage 1 von 6</span
               >
-              <span class="quiz-step-meta">Kostenlos. Ergebnis per E-Mail.</span
+              <span class="quiz-step-meta"
+                >Kostenlos. Kurzergebnis ohne E-Mail.</span
               >
             </div>
 
@@ -68,7 +73,7 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
               </div>
               <div class="quiz-progress-row">
                 <span class="quiz-progress-percent" id="quiz-progress-percent"
-                  >8%</span
+                  >0%</span
                 >
                 <span class="quiz-progress-message" id="quiz-progress-message"
                 ></span>
@@ -108,14 +113,20 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
         <p class="quiz-error" id="quiz-error" role="alert"></p>
         <div class="quiz-privacy">
           <span class="quiz-privacy-icon" aria-hidden="true"></span>
-          Deine Antworten bleiben bei Codariq.
+          Deine Antworten werden erst übertragen, wenn du die Auswertung per E-Mail
+          anforderst.
         </div>
       </div>
 
-      <div class="quiz-result hidden" id="quiz-result">
+      <div
+        class="quiz-result hidden"
+        id="quiz-result"
+        tabindex="-1"
+        aria-labelledby="result-level"
+      >
         <div class="quiz-result-card">
           <div class="quiz-result-header">
-            <span class="quiz-result-badge">Auswertung</span>
+            <span class="quiz-result-badge">Erste Einschätzung</span>
             <h2>
               <span id="result-level">-</span>
             </h2>
@@ -125,45 +136,32 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
             </p>
           </div>
 
-          <div class="quiz-result-grid">
-            <div class="quiz-result-metric">
-              <p>KI-Bedarf</p>
-              <strong id="result-potential">0%</strong>
-            </div>
-            <div class="quiz-result-metric">
-              <p>Entlastung pro Woche</p>
-              <strong><span id="result-time">0</span> Std.</strong>
-            </div>
-            <div class="quiz-result-metric">
-              <p>Prüfbedarf</p>
-              <strong id="result-roi">-</strong>
-            </div>
+          <p>
+            <strong>Dein nächster Schritt:</strong>
+            <span id="result-next-step"></span>
+          </p>
+          <p id="quiz-success-banner" class="hidden" role="status">
+            Die ausführliche Auswertung ist angefordert.
+          </p>
+          <div id="quiz-detail-offer">
+            <h3>Was könntest du konkret umsetzen?</h3>
+            <p>
+              Die ausführliche Auswertung erklärt den Prüfbedarf und enthält
+              eine Projektidee, die CODARIQ für deinen Ablauf umsetzen kann.
+            </p>
           </div>
-
-          <div class="quiz-result-recommendations">
-            <h3>Was als Nächstes Sinn ergibt</h3>
-            <ul id="result-recommendations" class="quiz-result-list"></ul>
-          </div>
-
           <div class="quiz-result-actions">
-            <a
-              href="/#final-cta"
+            <button
+              type="button"
               class="agent-check-button agent-check-button--primary"
+              id="quiz-email-copy"
+              >Auswertung &amp; Projektidee per E-Mail</button
             >
-              Audit anfragen
-            </a>
-            <a
-              href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true"
+            <button
+              type="button"
               class="agent-check-button agent-check-button--secondary"
+              id="quiz-edit-answers">Antworten ändern</button
             >
-              Termin buchen
-            </a>
-            <a
-              href="/#benefits"
-              class="agent-check-button agent-check-button--secondary"
-            >
-              Pakete ansehen
-            </a>
           </div>
         </div>
       </div>
@@ -212,9 +210,9 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
           <article class="quiz-seo-card">
             <h3>Welcher nächste Schritt realistisch ist</h3>
             <p>
-              Das Ergebnis benennt KI-Bedarf, mögliche Entlastung pro Woche und
-              Prüfbedarf, damit aus einer Idee ein begrenzter Agenten-Workflow
-              mit Rollen, Freigaben und Protokollen wird.
+              Das Ergebnis benennt Agentenpotenzial, mögliche Entlastung pro
+              Woche und Prüfbedarf, damit aus einer Idee ein begrenzter
+              Agenten-Workflow mit Rollen, Freigaben und Protokollen wird.
             </p>
           </article>
         </div>
@@ -602,6 +600,7 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
     .quiz-shell {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto auto;
+      scroll-margin-top: 5rem;
       gap: 0;
       overflow: hidden;
       border: 1px solid var(--check-line);
@@ -718,7 +717,6 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
       grid-row: 1 / span 3;
       display: grid;
       width: 100%;
-      max-height: min(30rem, calc(100svh - 20rem));
       margin-top: 0;
       overflow: hidden;
       border: 1px solid var(--check-line);
@@ -736,14 +734,12 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
 
     .quiz-options[data-layout="multiple_choice"] {
       grid-template-columns: 1fr;
-      overflow: auto;
     }
 
     .quiz-options[data-layout="contact_capture"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
       align-content: start;
-      overflow: auto;
       border: 0;
       background: #f8fafc;
       padding: 1rem;
@@ -1418,10 +1414,6 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
         font-size: clamp(1.08rem, 1.35vw, 1.2rem);
       }
 
-      .quiz-options {
-        max-height: min(30rem, calc(100svh - 20rem));
-      }
-
       .quiz-card,
       .quiz-option,
       .quiz-multi {
@@ -1521,7 +1513,6 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
 
       .quiz-options {
         grid-row: auto;
-        max-height: 42svh;
       }
 
       .quiz-seo-grid {
@@ -1617,10 +1608,6 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
       .quiz-subtitle {
         font-size: 0.88rem;
         line-height: 1.38;
-      }
-
-      .quiz-options {
-        max-height: 26svh;
       }
 
       .quiz-card,

@@ -9,7 +9,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: "npm run dev",
+    command: "npm run dev -- --ignore-lock",
     url: "http://localhost:4321",
     reuseExistingServer: true,
     timeout: 120_000,

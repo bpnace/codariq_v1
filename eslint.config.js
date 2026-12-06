@@ -36,6 +36,7 @@ export default [
   {
     ignores: [
       "dist/**",
+      "deploy/vps-maintenance/**", // Archived deployment snapshot; not app source.
       ".astro/**",
       "**/*.astro", // Skip Astro files for now since parser isn't working
     ],

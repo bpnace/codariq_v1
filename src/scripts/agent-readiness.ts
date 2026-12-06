@@ -1,3 +1,4 @@
+import { quizProjectFor } from "../utils/quiz-projects";
 import {
   calculateResults,
   isStepValid,
@@ -76,13 +77,14 @@ type QuizElements = {
   next: HTMLButtonElement;
   error: HTMLParagraphElement;
   result: HTMLDivElement;
-  resultPotential: HTMLSpanElement;
   resultLevel: HTMLSpanElement;
   resultSummary: HTMLParagraphElement;
-  resultTime: HTMLSpanElement;
-  resultRoi: HTMLSpanElement;
-  resultRecommendations: HTMLUListElement;
   quizShell: HTMLDivElement;
+  resultNext: HTMLSpanElement;
+  detailOffer: HTMLDivElement;
+  emailButton: HTMLButtonElement;
+  editButton: HTMLButtonElement;
+  success: HTMLParagraphElement;
 };
 
 const getElement = <T extends HTMLElement>(id: string): T => {
@@ -166,9 +168,9 @@ const init = () => {
   > = [
     {
       id: "q1_task_area",
-      question: "Wo frisst Arbeit gerade am meisten Zeit?",
+      question: "Welcher Ablauf frisst gerade am meisten Zeit?",
       subtitle:
-        "Wähle den Bereich, bei dem du zuerst prüfen willst, ob KI oder ein Agent wirklich entlasten kann.",
+        "Wähle den Bereich, bei dem du zuerst prüfen willst, ob ein begrenzter Agenten-Workflow wirklich entlasten kann.",
       type: "icon_options",
       options: [
         {
@@ -198,7 +200,7 @@ const init = () => {
         },
         {
           icon: "question",
-          text: "Noch unklar. Ich will den passenden Aufgabenraum finden",
+          text: "Noch offen. Ich will den passenden Aufgabenraum finden",
           value: "unclear",
         },
       ],
@@ -302,31 +304,31 @@ const init = () => {
     },
     {
       id: "q5_current_ai_use",
-      question: "Wie nutzt ihr KI heute schon?",
+      question: "Wie ist eure heutige KI-Nutzung geregelt?",
       subtitle:
-        "Optional, aber hilfreich für die Einschätzung, ob DSGVO- und EU-AI-Act-Themen schon sauber angelegt sind.",
+        "Optional, aber hilfreich für die Einschätzung, ob Tools, Datenarten und Freigaben schon belastbar geregelt sind.",
       type: "icon_options",
       optional: true,
       options: [
-        { icon: "none", text: "Noch gar nicht", value: "none" },
+        { icon: "none", text: "Noch nicht produktiv", value: "none" },
         {
           icon: "free",
-          text: "Einzelne Mitarbeitende nutzen Tools frei",
+          text: "Einzelne nutzen Tools ohne festen Rahmen",
           value: "employees_free",
         },
         {
           icon: "rules",
-          text: "Es gibt Regeln, aber noch keine Prüfung",
+          text: "Regeln existieren, werden aber nicht geprüft",
           value: "rules_no_review",
         },
         {
           icon: "tools",
-          text: "Feste Tools, AVV oder interne Standards sind vorhanden",
+          text: "Freigegebene Tools, AVV und Standards sind vorhanden",
           value: "approved_tools",
         },
         {
           icon: "logs",
-          text: "Produktive KI-Prozesse haben Freigaben und Protokolle",
+          text: "Produktive Agenten- oder KI-Prozesse haben Freigaben und Protokolle",
           value: "logged_processes",
         },
       ],
@@ -357,7 +359,7 @@ const init = () => {
         },
         {
           icon: "rules",
-          text: "Saubere KI-Regeln und Freigaben",
+          text: "Regeln und Freigaben festlegen",
           value: "clean_rules",
         },
         {
@@ -374,20 +376,21 @@ const init = () => {
       id: "capture_contact",
       question: "Wohin dürfen wir die Auswertung schicken?",
       subtitle:
-        "E-Mail und Einwilligung sind Pflicht. Name, Unternehmen und Telefon bleiben optional.",
+        "Wir schicken dir die ausführliche Auswertung mit einem Projektvorschlag. Du entscheidest danach, ob du ihn mit CODARIQ besprechen möchtest.",
       type: "contact_capture",
     },
   ];
 
   const progressMessages: Array<{ at: number; text: string }> = [
-    { at: 35, text: "Aufgabenraum steht." },
-    { at: 60, text: "Daten- und Freigaberahmen wird klarer." },
-    { at: 86, text: "Nur noch E-Mail für die Auswertung." },
+    { at: 35, text: "Aufgabenraum eingegrenzt." },
+    { at: 60, text: "Daten und Freigaben eingeordnet." },
+    { at: 86, text: "Auswertung vorbereiten." },
   ];
 
   const steps: QuizStep[] = [...quizQuestions, ...captureSteps];
   const totalSteps = steps.length;
-  const storageKey = "codariq_quiz_v3";
+  let submitting = false;
+  let requested = false;
 
   const state: QuizRunState = {
     currentStep: 0,
@@ -398,6 +401,7 @@ const init = () => {
       email: "",
       phone: "",
       consent: false,
+      newsletterConsent: false,
     },
   };
 
@@ -414,24 +418,15 @@ const init = () => {
     next: getElement<HTMLButtonElement>("quiz-next"),
     error: getElement<HTMLParagraphElement>("quiz-error"),
     result: getElement<HTMLDivElement>("quiz-result"),
-    resultPotential: getElement<HTMLSpanElement>("result-potential"),
     resultLevel: getElement<HTMLSpanElement>("result-level"),
     resultSummary: getElement<HTMLParagraphElement>("result-summary"),
-    resultTime: getElement<HTMLSpanElement>("result-time"),
-    resultRoi: getElement<HTMLSpanElement>("result-roi"),
-    resultRecommendations: getElement<HTMLUListElement>(
-      "result-recommendations",
-    ),
     quizShell: getElement<HTMLDivElement>("quiz-app"),
+    resultNext: getElement<HTMLSpanElement>("result-next-step"),
+    detailOffer: getElement<HTMLDivElement>("quiz-detail-offer"),
+    emailButton: getElement<HTMLButtonElement>("quiz-email-copy"),
+    editButton: getElement<HTMLButtonElement>("quiz-edit-answers"),
+    success: getElement<HTMLParagraphElement>("quiz-success-banner"),
   };
-
-  function saveState() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-    } catch {
-      // Ignore save errors (e.g., storage unavailable).
-    }
-  }
 
   function setError(message: string) {
     elements.error.textContent = message || "";
@@ -441,8 +436,29 @@ const init = () => {
     elements.hint.textContent = message || "";
   }
 
+  function hasAnswerForStep(step: QuizStep | undefined) {
+    if (!step) return false;
+    if (step.type === "multiple_choice") {
+      const values = state.answers[step.id];
+      return Array.isArray(values) && values.length > 0;
+    }
+    if (step.type === "contact_capture" || step.type === "name_capture") {
+      return false;
+    }
+    return Boolean(state.answers[step.id]);
+  }
+
+  function getCompletedQuestionCount() {
+    return quizQuestions.reduce((count, step, index) => {
+      const wasPassedOrSkipped = index < state.currentStep;
+      return wasPassedOrSkipped || hasAnswerForStep(step) ? count + 1 : count;
+    }, 0);
+  }
+
   function updateProgress() {
-    const percent = Math.round(((state.currentStep + 1) / totalSteps) * 100);
+    const percent = Math.round(
+      (getCompletedQuestionCount() / quizQuestions.length) * 100,
+    );
     const current = steps[state.currentStep];
     elements.stepLabel.textContent =
       current?.type === "contact_capture"
@@ -580,7 +596,6 @@ const init = () => {
       input.addEventListener("input", (event: Event) => {
         const target = event.currentTarget as HTMLInputElement;
         state.userInfo.name = target.value.trim();
-        saveState();
         updateNextState();
       });
       field.appendChild(label);
@@ -589,42 +604,6 @@ const init = () => {
     }
 
     if (step.type === "contact_capture") {
-      const nameField = document.createElement("div");
-      nameField.className = "quiz-field";
-      const nameLabel = document.createElement("label");
-      nameLabel.textContent = "Name (optional)";
-      nameLabel.setAttribute("for", "quiz-name");
-      const nameInput = document.createElement("input");
-      nameInput.id = "quiz-name";
-      nameInput.type = "text";
-      nameInput.placeholder = "z.B. Mina";
-      nameInput.value = state.userInfo.name;
-      nameInput.addEventListener("input", (event: Event) => {
-        const target = event.currentTarget as HTMLInputElement;
-        state.userInfo.name = target.value.trim();
-        saveState();
-      });
-      nameField.appendChild(nameLabel);
-      nameField.appendChild(nameInput);
-
-      const companyField = document.createElement("div");
-      companyField.className = "quiz-field";
-      const companyLabel = document.createElement("label");
-      companyLabel.textContent = "Unternehmen (optional)";
-      companyLabel.setAttribute("for", "quiz-company");
-      const companyInput = document.createElement("input");
-      companyInput.id = "quiz-company";
-      companyInput.type = "text";
-      companyInput.placeholder = "z.B. Beispiel GmbH";
-      companyInput.value = state.userInfo.company;
-      companyInput.addEventListener("input", (event: Event) => {
-        const target = event.currentTarget as HTMLInputElement;
-        state.userInfo.company = target.value.trim();
-        saveState();
-      });
-      companyField.appendChild(companyLabel);
-      companyField.appendChild(companyInput);
-
       const emailField = document.createElement("div");
       emailField.className = "quiz-field";
       const emailLabel = document.createElement("label");
@@ -633,34 +612,16 @@ const init = () => {
       const emailInput = document.createElement("input");
       emailInput.id = "quiz-email";
       emailInput.type = "email";
+      emailInput.autocomplete = "email";
       emailInput.placeholder = "du@unternehmen.de";
       emailInput.value = state.userInfo.email;
       emailInput.addEventListener("input", (event: Event) => {
         const target = event.currentTarget as HTMLInputElement;
         state.userInfo.email = target.value.trim();
-        saveState();
         updateNextState();
       });
       emailField.appendChild(emailLabel);
       emailField.appendChild(emailInput);
-
-      const phoneField = document.createElement("div");
-      phoneField.className = "quiz-field";
-      const phoneLabel = document.createElement("label");
-      phoneLabel.textContent = "Telefon für Rückfragen (optional)";
-      phoneLabel.setAttribute("for", "quiz-phone");
-      const phoneInput = document.createElement("input");
-      phoneInput.id = "quiz-phone";
-      phoneInput.type = "tel";
-      phoneInput.placeholder = "+49 170 1234567";
-      phoneInput.value = state.userInfo.phone;
-      phoneInput.addEventListener("input", (event: Event) => {
-        const target = event.currentTarget as HTMLInputElement;
-        state.userInfo.phone = target.value.trim();
-        saveState();
-      });
-      phoneField.appendChild(phoneLabel);
-      phoneField.appendChild(phoneInput);
 
       const consentField = document.createElement("label");
       consentField.className = "quiz-consent";
@@ -671,7 +632,6 @@ const init = () => {
       consentInput.addEventListener("change", (event: Event) => {
         const target = event.currentTarget as HTMLInputElement;
         state.userInfo.consent = target.checked;
-        saveState();
         updateNextState();
       });
       const consentText = document.createElement("span");
@@ -679,6 +639,22 @@ const init = () => {
         'Ich bin damit einverstanden, dass CODARIQ meine Angaben für diesen Check und die Rückmeldung verarbeitet. Details stehen in der <a class="quiz-link" href="/datenschutz">Datenschutzerklärung</a>.';
       consentField.appendChild(consentInput);
       consentField.appendChild(consentText);
+
+      const newsletterField = document.createElement("label");
+      newsletterField.className = "quiz-consent";
+      const newsletterInput = document.createElement("input");
+      newsletterInput.type = "checkbox";
+      newsletterInput.id = "quiz-newsletter-consent";
+      newsletterInput.checked = Boolean(state.userInfo.newsletterConsent);
+      newsletterInput.addEventListener("change", (event: Event) => {
+        const target = event.currentTarget as HTMLInputElement;
+        state.userInfo.newsletterConsent = target.checked;
+      });
+      const newsletterText = document.createElement("span");
+      newsletterText.textContent =
+        "Ich möchte zusätzlich den CODARIQ Newsletter mit KI-Updates erhalten.";
+      newsletterField.appendChild(newsletterInput);
+      newsletterField.appendChild(newsletterText);
 
       const honeypotField = document.createElement("div");
       honeypotField.className = "honeypot-field";
@@ -694,10 +670,8 @@ const init = () => {
       honeypotField.appendChild(honeypotInput);
 
       elements.options.appendChild(emailField);
-      elements.options.appendChild(nameField);
-      elements.options.appendChild(companyField);
-      elements.options.appendChild(phoneField);
       elements.options.appendChild(consentField);
+      elements.options.appendChild(newsletterField);
       elements.options.appendChild(honeypotField);
     }
   }
@@ -706,6 +680,17 @@ const init = () => {
     const step = steps[state.currentStep];
     if (!step) return;
 
+    // The option list is rebuilt after each choice. Restore the selected
+    // button's focus without moving the visitor away from their current scroll.
+    const active = document.activeElement;
+    const focusedValue =
+      active instanceof HTMLButtonElement &&
+      elements.options.contains(active) &&
+      active.dataset.step === step.id
+        ? active.dataset.value
+        : undefined;
+
+    elements.question.tabIndex = -1;
     elements.question.textContent = step.question;
     elements.subtitle.textContent = step.subtitle || "";
     elements.options.dataset.layout = step.type;
@@ -724,7 +709,6 @@ const init = () => {
         const cardEl = createCard(card, step.id, isSelected);
         cardEl.addEventListener("click", () => {
           state.answers[step.id] = card.value;
-          saveState();
           renderStep();
           updateNextState();
         });
@@ -742,7 +726,6 @@ const init = () => {
         const optionEl = createOption(option, step.id, isSelected);
         optionEl.addEventListener("click", () => {
           state.answers[step.id] = option.value;
-          saveState();
           renderStep();
           updateNextState();
         });
@@ -779,7 +762,6 @@ const init = () => {
             return;
           }
           state.answers[step.id] = [...current];
-          saveState();
           renderStep();
           updateNextState();
         });
@@ -793,25 +775,43 @@ const init = () => {
 
     elements.back.disabled = state.currentStep === 0;
     elements.next.textContent =
-      step.type === "contact_capture" ? "Auswertung senden" : "Weiter";
+      step.type === "contact_capture"
+        ? "Auswertung per E-Mail anfordern"
+        : "Weiter";
     updateNextState();
     updateProgress();
+    if (focusedValue) {
+      Array.from(elements.options.querySelectorAll("button"))
+        .find((button) => button.dataset.value === focusedValue)
+        ?.focus({ preventScroll: true });
+    }
   }
 
   function updateNextState() {
     const step = steps[state.currentStep];
     if (!step) return;
-    elements.next.disabled = !isStepValid(step, state);
+    elements.next.disabled =
+      submitting ||
+      (step.type === "contact_capture"
+        ? !(isValidEmail(state.userInfo.email) && state.userInfo.consent)
+        : !isStepValid(step, state));
     if (step.type !== "contact_capture") {
       elements.next.textContent =
-        step.optional && !state.answers[step.id] ? "Überspringen" : "Weiter";
+        state.currentStep === quizQuestions.length - 1
+          ? "Ergebnis ansehen"
+          : step.optional && !state.answers[step.id]
+            ? "Überspringen"
+            : "Weiter";
     }
   }
 
-  function goToStep(stepIndex: number) {
+  function goToStep(stepIndex: number, moveFocus = false) {
     state.currentStep = Math.min(Math.max(stepIndex, 0), totalSteps - 1);
-    saveState();
     renderStep();
+    if (moveFocus) {
+      elements.question.focus({ preventScroll: true });
+      elements.quizShell.scrollIntoView({ block: "start" });
+    }
   }
 
   function getRecommendationCopy(rec: QuizResults["recommendations"][number]): {
@@ -861,7 +861,7 @@ const init = () => {
       "Automatisierungspotenzial prüfen": {
         title: "Automatisierungspotenzial prüfen",
         description:
-          "Starte mit einem klaren Blick auf Prozesse, Daten, Tool-Stack, Risiken und sinnvolle erste Aufgabenräume.",
+          "Starte mit einer Prüfung von Prozessen, Daten, Tool-Stack, Risiken und sinnvollen ersten Aufgabenräumen.",
         icon: "Ready",
       },
       "Agenten-Workflow entwickeln": {
@@ -921,58 +921,68 @@ const init = () => {
   }
 
   function buildEmailDraft(
-    results: QuizResults,
+    result: QuizResults,
     recommendations: ReturnType<typeof getRecommendationCopy>[],
   ) {
-    const firstName = state.userInfo.name.trim().split(/\s+/)[0] || "du";
-    const topRecommendation =
-      recommendations[0]?.title || "Ablauf in der Tiefe prüfen";
-    const bookingUrl =
-      "https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true";
-    const servicesUrl = "https://codariq.de/#benefits";
-    const faqUrl = "https://codariq.de/faq";
-
+    const proposal = quizProjectFor(state.answers);
+    const contact = "https://codariq.de/#contact-form";
+    const services = "https://codariq.de/#benefits";
+    const faq = "https://codariq.de/faq";
+    const selected = buildAnswerDetails().filter(
+      (item) => item.id !== "q1_task_area",
+    );
+    const signals = selected.map(
+      (item) => item.question + " " + item.answers.join(", "),
+    );
+    const details = recommendations
+      .slice(0, 2)
+      .map((item) => item.title + ": " + item.description);
+    const projectCard = {
+      title: proposal.title,
+      description: proposal.scope + " " + proposal.measure,
+      icon: "Flow",
+    };
     return {
       to: state.userInfo.email,
-      subject: `Deine Codariq Auswertung: ${results.outcomeTitle}`,
-      previewText: `${results.outcomeTitle}. Nächster Schritt: ${results.nextStep}.`,
-      headline: `${firstName}, deine Einschätzung ist da.`,
+      subject: "Deine CODARIQ-Auswertung: " + proposal.title,
+      previewText:
+        result.outcomeTitle + ". Projektidee: " + proposal.title + ".",
+      headline: "Deine Auswertung und ein Projektvorschlag",
       text: [
-        `Hallo ${firstName},`,
-        `dein Check zeigt: ${results.outcomeTitle}.`,
-        results.outcomeSummary,
-        "Der wichtigste Punkt ist gerade:",
-        topRecommendation,
-        `In dem Ablauf stecken grob ${results.timeSavingsPotential} Stunden pro Woche, die ein sauber begrenzter Workflow oder Agent vorbereiten, sortieren oder nach Freigabe abarbeiten könnte.`,
-        "Für eine belastbare Entscheidung prüfen wir den Arbeitsbereich in der Tiefe: Aufgaben, Datenquellen, Entscheidungspunkte, Freigaben, Risiken und erste Testfälle. Danach weißt du, ob KI wirklich gebraucht wird, wo ein Agent Arbeit abnehmen darf und was vor dem Betrieb geklärt werden muss.",
-        "Diese Einschätzung ersetzt keine Rechtsberatung. Datenschutz, EU AI Act, Kontrolle und saubere Übergaben gehören aber von Anfang an in die Prüfung.",
-        `Leistungen ansehen: ${servicesUrl}`,
-        `Termin buchen: ${bookingUrl}`,
-        `FAQ öffnen: ${faqUrl}`,
-        "Wir freuen uns auf die Zusammenarbeit.",
-        "Dein Codariq Team",
+        "Hallo,",
+        result.outcomeTitle + ". " + result.outcomeSummary,
+        "So hast du den Ablauf eingeordnet:\n" +
+          signals.map((x) => "• " + x).join("\n"),
+        "Was du vor einem Pilot prüfen solltest:\n" +
+          details.map((x) => "• " + x).join("\n"),
+        "Prüfbedarf: " +
+          result.auditSignal +
+          ". Nächster Schritt: " +
+          result.nextStep,
+        "Grobe Zeitschätzung: " +
+          result.timeSavingsPotential +
+          " Std. pro Woche. Ob und wie viel Zeit du tatsächlich sparst, zeigt erst der Test.",
+        "Was CODARIQ für dich umsetzen kann: " + proposal.title + ".",
+        proposal.scope,
+        "So prüfen wir, ob sich der Pilot lohnt: " + proposal.measure,
+        "Wenn du den Vorschlag besprechen möchtest, beschreib uns kurz deinen Ablauf: " +
+          contact,
+        "Viele Grüße\nDein CODARIQ-Team",
       ].join("\n\n"),
-      recommendations,
-      ctaUrl: servicesUrl,
-      servicesUrl,
-      bookingUrl,
-      faqUrl,
-      primaryCta: {
-        label: "Leistungen ansehen",
-        url: servicesUrl,
-      },
-      secondaryCta: {
-        label: "Termin buchen",
-        url: bookingUrl,
-      },
-      faqCta: {
-        label: "FAQ öffnen",
-        url: faqUrl,
-      },
+      recommendations: [projectCard, ...recommendations],
+      projectProposal: proposal,
+      ctaUrl: contact,
+      servicesUrl: services,
+      bookingUrl: contact,
+      faqUrl: faq,
+      primaryCta: { label: "Projekt besprechen", url: contact },
+      secondaryCta: { label: "Kontakt aufnehmen", url: contact },
+      faqCta: { label: "FAQ öffnen", url: faq },
     };
   }
 
   async function submitQuiz() {
+    if (submitting || requested) return;
     setError("");
     const honeypot = document.getElementById(
       "quiz-website",
@@ -1009,7 +1019,9 @@ const init = () => {
     const recommendationsSummary = recommendations
       .map((rec) => rec.title)
       .join(", ");
+    const emailDraft = buildEmailDraft(results, recommendations);
     const resultSummary = {
+      projectProposal: emailDraft.projectProposal,
       automationPotential: results.automationPotential,
       level: results.level,
       timeSavingsHoursPerWeek: results.timeSavingsPotential,
@@ -1026,11 +1038,11 @@ const init = () => {
       missingOptionalInputs,
       recommendations,
     };
-    const emailDraft = buildEmailDraft(results, recommendations);
     const message = [
       `Quiz Antworten: ${answersSummary || "keine"}.`,
       `Einschätzung: ${results.outcomeTitle}. Score: ${results.automationPotential}%, Prüfbedarf: ${results.auditSignal}.`,
       `Empfohlene nächste Schritte: ${recommendationsSummary || "keine"}.`,
+      "Pilotvorschlag: " + emailDraft.projectProposal.title + ".",
     ].join(" ");
     const payload = {
       name: displayName,
@@ -1041,6 +1053,8 @@ const init = () => {
       timestamp: new Date().toISOString(),
       userAgent: navigator.userAgent,
       source: "codariq_quiz",
+      dataProcessingConsent: Boolean(state.userInfo.consent),
+      newsletterConsent: Boolean(state.userInfo.newsletterConsent),
       answers: state.answers,
       answerDetails,
       results,
@@ -1051,6 +1065,8 @@ const init = () => {
 
     try {
       const webhookUrl = "/webhook-proxy.php";
+      submitting = true;
+      elements.back.disabled = true;
       elements.next.disabled = true;
       elements.next.textContent = "Auswertung wird gesendet...";
       const response = await fetch(webhookUrl, {
@@ -1061,9 +1077,8 @@ const init = () => {
         body: JSON.stringify(payload),
       });
       if (response.status === 200) {
-        elements.next.textContent = "Auswertung angefragt";
+        requested = true;
         showResults(results);
-        localStorage.removeItem(storageKey);
         return;
       }
       let serverMessage = "";
@@ -1089,15 +1104,15 @@ const init = () => {
           "Die Auswertung konnte nicht gesendet werden. Bitte versuche es erneut.",
         );
       }
-      elements.next.disabled = false;
-      elements.next.textContent = "Auswertung anfordern";
-      return;
     } catch {
       setError(
         "Die Auswertung konnte nicht gesendet werden. Bitte versuche es erneut.",
       );
-      elements.next.disabled = false;
-      elements.next.textContent = "Auswertung anfordern";
+    } finally {
+      submitting = false;
+      elements.back.disabled = false;
+      elements.next.textContent = "Auswertung per E-Mail anfordern";
+      updateNextState();
     }
   }
 
@@ -1105,35 +1120,47 @@ const init = () => {
     elements.quizShell.classList.add("hidden");
     elements.result.classList.remove("hidden");
     elements.result.classList.add("is-revealed");
-    elements.resultPotential.textContent = `${results.automationPotential}%`;
     elements.resultLevel.textContent = results.outcomeTitle;
     elements.resultSummary.textContent = results.outcomeSummary;
-    elements.resultTime.textContent = String(results.timeSavingsPotential);
-    elements.resultRoi.textContent = results.auditSignal;
-    elements.resultRecommendations.innerHTML = "";
-    results.recommendations.forEach((rec) => {
-      const recommendation = getRecommendationCopy(rec);
-      const item = document.createElement("li");
-      item.className = "quiz-result-item";
-      item.innerHTML = `
-        <span class="quiz-result-icon">${recommendation.icon}</span>
-        <div>
-          <p class="quiz-result-item-title">${recommendation.title}</p>
-          <p class="quiz-result-item-description">${recommendation.description}</p>
-        </div>
-      `;
-      elements.resultRecommendations.appendChild(item);
-    });
-
-    const successBanner = document.getElementById("quiz-success-banner");
-    if (successBanner) {
-      successBanner.classList.remove("hidden");
-    }
+    elements.resultNext.textContent = results.nextStep;
+    elements.success.classList.toggle("hidden", !requested);
+    elements.detailOffer.classList.toggle("hidden", requested);
+    elements.emailButton.classList.toggle("hidden", requested);
+    elements.result.focus({ preventScroll: true });
+    elements.result.scrollIntoView({ block: "nearest" });
   }
 
+  function showQuiz(stepIndex: number) {
+    elements.result.classList.add("hidden");
+    elements.quizShell.classList.remove("hidden");
+    goToStep(stepIndex);
+    const email = document.getElementById("quiz-email");
+    (email ?? elements.question).focus({ preventScroll: true });
+    elements.quizShell.scrollIntoView({ block: "nearest" });
+  }
+
+  elements.emailButton.addEventListener("click", () =>
+    showQuiz(quizQuestions.length),
+  );
+  elements.editButton.addEventListener("click", () => {
+    requested = false;
+    state.userInfo = {
+      name: "",
+      company: "",
+      email: "",
+      phone: "",
+      consent: false,
+      newsletterConsent: false,
+    };
+    showQuiz(0);
+  });
+
   elements.back.addEventListener("click", () => {
-    if (state.currentStep > 0) {
-      goToStep(state.currentStep - 1);
+    if (submitting) return;
+    if (state.currentStep === quizQuestions.length) {
+      showResults(calculateResults(state.answers));
+    } else if (state.currentStep > 0) {
+      goToStep(state.currentStep - 1, true);
     }
   });
 
@@ -1165,14 +1192,13 @@ const init = () => {
       setError("Bitte wähle eine Option.");
       return;
     }
-    goToStep(state.currentStep + 1);
+    if (state.currentStep === quizQuestions.length - 1) {
+      showResults(calculateResults(state.answers));
+      return;
+    }
+    goToStep(state.currentStep + 1, true);
   });
 
-  try {
-    localStorage.removeItem(storageKey);
-  } catch {
-    // Ignore reset errors (e.g., storage unavailable).
-  }
   renderStep();
 };
 
