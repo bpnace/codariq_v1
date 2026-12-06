@@ -68,13 +68,13 @@ test("hero decision panel points to the agent check with restrained motion", asy
   const cta = panel.locator("[data-hero-decision-cta]");
 
   await expect(panel).toContainText("Nächster sinnvoller Schritt");
-  await expect(panel).toContainText("Agent-Check starten");
+  await expect(panel).toContainText("Agenten-Check starten");
   await expect(panel).toContainText(
     "Finde in sechs Fragen heraus, welcher Ablauf sich zuerst für einen Agenten eignet und wo Freigaben nötig sind.",
   );
-  await expect(cta).toHaveAttribute("href", "/agent-readiness");
+  await expect(cta).toHaveAttribute("href", "/agent-readiness#quiz");
   await expect(cta).toBeVisible();
-  await expect(cta).toHaveAccessibleName("Agent-Check starten");
+  await expect(cta).toHaveAccessibleName("Agenten-Check starten");
 
   const ctaMotion = await cta.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -1440,7 +1440,9 @@ test("final cta submits the contact form without an external calendar", async ({
   await expect(form.getByText("Danke! Ich melde mich bei dir.")).toHaveCount(0);
 });
 
-test("desktop contact CTA leads directly to the contact form", async ({ page }) => {
+test("desktop contact CTA leads directly to the contact form", async ({
+  page,
+}) => {
   await page.goto("/");
   const cta = page.locator('#main-nav a[href="/#contact-form"]');
   await expect(cta).toBeVisible();

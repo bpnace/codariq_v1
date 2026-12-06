@@ -36,6 +36,8 @@ test("quiz progress starts at 0 and reflects completed quiz questions", async ({
     await next.click();
   }
 
+  await expect(page.locator("#quiz-result")).toBeVisible();
+  await page.locator("#quiz-email-copy").click();
   await expect(page.locator("#quiz-step-label")).toHaveText(
     "Auswertung per E-Mail",
   );

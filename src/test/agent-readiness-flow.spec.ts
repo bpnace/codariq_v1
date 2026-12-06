@@ -47,17 +47,23 @@ test("quiz flow completes and shows results", async ({ page }) => {
   const next = page.locator("#quiz-next");
   await answerQuizQuestions(page);
 
-  await page.fill("#quiz-name", "Test Nutzer");
-  await page.fill("#quiz-company", "Codariq Test GmbH");
-  await page.fill("#quiz-email", "test@example.com");
+  await expect(page.locator("#quiz-result")).toBeVisible();
+  await expect(page.locator("#result-next-step")).not.toHaveText("");
+  expect(submittedPayloads).toHaveLength(0);
+  await page.locator("#quiz-email-copy").click();
+  await page.fill("#quiz-email", "not-an-email");
   await expect(page.locator("#quiz-newsletter-consent")).not.toBeChecked();
   await expect(next).toBeDisabled();
   await page.check("#quiz-consent");
+  await expect(next).toBeDisabled();
+  await page.fill("#quiz-email", "test@example.com");
   await expect(next).toBeEnabled();
   await next.click();
 
   await expect(page.locator("#quiz-result")).toBeVisible();
   await expect(page.locator("#result-level")).not.toHaveText("-");
+  await expect(page.locator("#quiz-success-banner")).toBeVisible();
+  expect(submittedPayloads).toHaveLength(1);
   const payload = submittedPayloads[0];
   if (!payload) {
     throw new Error("Expected quiz submission payload.");
@@ -65,8 +71,6 @@ test("quiz flow completes and shows results", async ({ page }) => {
 
   expect(payload).toMatchObject({
     source: "codariq_quiz",
-    name: "Test Nutzer",
-    company: "Codariq Test GmbH",
     email: "test@example.com",
     dataProcessingConsent: true,
     newsletterConsent: false,
@@ -95,13 +99,14 @@ test("quiz flow completes and shows results", async ({ page }) => {
   });
   expect(payload.emailDraft).toMatchObject({
     to: "test@example.com",
-    subject: expect.stringContaining("Codariq Auswertung"),
-    text: expect.stringContaining("Hallo Test"),
-    ctaUrl: "https://codariq.de/#benefits",
+    subject: expect.stringContaining("CODARIQ-Auswertung"),
+    text: expect.stringContaining("Postfach-Pilot"),
+    projectProposal: { title: "Postfach-Pilot für wiederkehrende Anfragen" },
+    ctaUrl: "https://codariq.de/#contact-form",
     servicesUrl: "https://codariq.de/#benefits",
     faqUrl: "https://codariq.de/faq",
     primaryCta: {
-      label: "Leistungen ansehen",
+      label: "Projekt besprechen",
     },
   });
 });
@@ -128,6 +133,7 @@ test("quiz sends checked newsletter consent in the lead payload", async ({
   await page.goto("/agent-readiness");
   await answerQuizQuestions(page);
 
+  await page.locator("#quiz-email-copy").click();
   await page.fill("#quiz-email", "newsletter@example.com");
   await page.check("#quiz-consent");
   await page.check("#quiz-newsletter-consent");

@@ -42,9 +42,10 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
             Welcher Ablauf braucht zuerst einen Agenten?
           </h1>
           <p>
-            Sechs kurze Fragen zu Arbeitsstau, Wiederholung, Daten, Freigaben
-            und heutigem Tool-Rahmen. Danach bekommst du eine erste
-            Einschätzung per E-Mail.
+            Sechs Fragen zu deinem Ablauf, den verwendeten Programmen und den
+            nötigen Freigaben. Du siehst sofort eine erste Einschätzung. Die
+            ausführliche Auswertung mit einer Projektidee kannst du dir per
+            E-Mail schicken lassen.
           </p>
         </div>
         <div class="agent-check-facts" aria-label="Checkumfang">
@@ -61,7 +62,8 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
               <span class="quiz-step-label" id="quiz-step-label"
                 >Frage 1 von 6</span
               >
-              <span class="quiz-step-meta">Kostenlos. Ergebnis per E-Mail.</span
+              <span class="quiz-step-meta"
+                >Kostenlos. Kurzergebnis ohne E-Mail.</span
               >
             </div>
 
@@ -111,14 +113,20 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
         <p class="quiz-error" id="quiz-error" role="alert"></p>
         <div class="quiz-privacy">
           <span class="quiz-privacy-icon" aria-hidden="true"></span>
-          Deine Antworten bleiben bei Codariq.
+          Deine Antworten werden erst übertragen, wenn du die Auswertung per E-Mail
+          anforderst.
         </div>
       </div>
 
-      <div class="quiz-result hidden" id="quiz-result">
+      <div
+        class="quiz-result hidden"
+        id="quiz-result"
+        tabindex="-1"
+        aria-labelledby="result-level"
+      >
         <div class="quiz-result-card">
           <div class="quiz-result-header">
-            <span class="quiz-result-badge">Auswertung</span>
+            <span class="quiz-result-badge">Erste Einschätzung</span>
             <h2>
               <span id="result-level">-</span>
             </h2>
@@ -128,39 +136,32 @@ const quizScript = quizBundle.outputFiles[0]?.text ?? "";
             </p>
           </div>
 
-          <div class="quiz-result-grid">
-            <div class="quiz-result-metric">
-              <p>Agentenpotenzial</p>
-              <strong id="result-potential">0%</strong>
-            </div>
-            <div class="quiz-result-metric">
-              <p>Entlastung pro Woche</p>
-              <strong><span id="result-time">0</span> Std.</strong>
-            </div>
-            <div class="quiz-result-metric">
-              <p>Prüfbedarf</p>
-              <strong id="result-roi">-</strong>
-            </div>
+          <p>
+            <strong>Dein nächster Schritt:</strong>
+            <span id="result-next-step"></span>
+          </p>
+          <p id="quiz-success-banner" class="hidden" role="status">
+            Die ausführliche Auswertung ist angefordert.
+          </p>
+          <div id="quiz-detail-offer">
+            <h3>Was könntest du konkret umsetzen?</h3>
+            <p>
+              Die ausführliche Auswertung erklärt den Prüfbedarf und enthält
+              eine Projektidee, die CODARIQ für deinen Ablauf umsetzen kann.
+            </p>
           </div>
-
-          <div class="quiz-result-recommendations">
-            <h3>Was als Nächstes Sinn ergibt</h3>
-            <ul id="result-recommendations" class="quiz-result-list"></ul>
-          </div>
-
           <div class="quiz-result-actions">
-            <a
-              href="/#contact-form"
+            <button
+              type="button"
               class="agent-check-button agent-check-button--primary"
+              id="quiz-email-copy"
+              >Auswertung &amp; Projektidee per E-Mail</button
             >
-              Audit anfragen
-            </a>
-            <a
-              href="/#benefits"
+            <button
+              type="button"
               class="agent-check-button agent-check-button--secondary"
+              id="quiz-edit-answers">Antworten ändern</button
             >
-              Pakete ansehen
-            </a>
           </div>
         </div>
       </div>
