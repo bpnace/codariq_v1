@@ -242,9 +242,8 @@ test("desktop quiz surface is wider and more readable", async ({ page }) => {
         bodyMinHeight: Number.parseFloat(
           window.getComputedStyle(quizBody).minHeight,
         ),
-        optionsMaxHeight: Number.parseFloat(
-          window.getComputedStyle(options).maxHeight,
-        ),
+        optionsMaxHeight: window.getComputedStyle(options).maxHeight,
+        optionsOverflow: options.scrollHeight - options.clientHeight,
         optionMinHeight: Number.parseFloat(
           window.getComputedStyle(option).minHeight,
         ),
@@ -260,9 +259,70 @@ test("desktop quiz surface is wider and more readable", async ({ page }) => {
 
   expect(metrics.sectionWidth).toBeGreaterThanOrEqual(1280);
   expect(metrics.bodyMinHeight).toBeLessThanOrEqual(368);
-  expect(metrics.optionsMaxHeight).toBeLessThanOrEqual(480);
+  expect(metrics.optionsMaxHeight).toBe("none");
+  expect(metrics.optionsOverflow).toBeLessThanOrEqual(1);
   expect(metrics.optionMinHeight).toBeLessThanOrEqual(57);
   expect(metrics.questionFontSize).toBeGreaterThanOrEqual(32);
   expect(metrics.optionFontSize).toBeGreaterThanOrEqual(17);
   expect(metrics.iconWidth).toBeGreaterThanOrEqual(34);
 });
+
+for (const width of [320, 393]) {
+  test(`all six last answers remain reachable by page scroll at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 700 : 852 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("https://cloud.ccm19.de/**", (route) => route.abort());
+    let requests = 0;
+    await page.route("**/webhook-proxy.php", async (route) => {
+      requests++;
+      await route.fulfill({ json: { success: true } });
+    });
+    await page.goto("/agent-readiness#quiz");
+    const box = page.locator("#quiz-options");
+    const last = box.getByRole("button").last();
+    const next = page.locator("#quiz-next");
+    const question = page.locator("#quiz-question");
+    for (let i = 0; i < 6; i++) {
+      await expect(last).toBeVisible();
+      const bounds = await box.evaluate((el) => ({
+        visible: el.clientHeight,
+        content: el.scrollHeight,
+        scroll: el.scrollTop,
+        heightCap: getComputedStyle(el).maxHeight,
+      }));
+      expect(bounds.heightCap).toBe("none");
+      expect(bounds.content).toBeLessThanOrEqual(bounds.visible + 1);
+      expect(bounds.scroll).toBe(0);
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 0.95 });
+      if (i === 0) {
+        await last.focus();
+        await last.press("Space");
+        await expect(last).toBeFocused();
+      } else {
+        await last.click();
+      }
+      await expect(last).toHaveAttribute("aria-pressed", "true");
+      await next.click();
+      if (i === 0) {
+        await expect(question).toBeFocused();
+        await page.locator("#quiz-back").click();
+        await expect(last).toHaveAttribute("aria-pressed", "true");
+        await next.click();
+      }
+    }
+    await expect(page.locator("#quiz-result")).toBeVisible();
+    expect(requests).toBe(0);
+    await page.locator("#quiz-email-copy").click();
+    await expect(page.locator("#quiz-email")).toBeFocused();
+    // Reduce the usable height to exercise the email step with little room.
+    await page.setViewportSize({ width, height: 410 });
+    await page.locator("#quiz-email").fill("pilot@example.com");
+    await page.locator("#quiz-consent").check();
+    await next.click();
+    await expect(page.locator("#quiz-success-banner")).toBeVisible();
+    expect(requests).toBe(1);
+  });
+}

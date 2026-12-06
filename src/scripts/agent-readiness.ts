@@ -680,6 +680,16 @@ const init = () => {
     const step = steps[state.currentStep];
     if (!step) return;
 
+    // The option list is rebuilt after each choice. Restore the selected
+    // button's focus without moving the visitor away from their current scroll.
+    const active = document.activeElement;
+    const focusedValue =
+      active instanceof HTMLButtonElement &&
+      elements.options.contains(active) &&
+      active.dataset.step === step.id
+        ? active.dataset.value
+        : undefined;
+
     elements.question.tabIndex = -1;
     elements.question.textContent = step.question;
     elements.subtitle.textContent = step.subtitle || "";
@@ -770,6 +780,11 @@ const init = () => {
         : "Weiter";
     updateNextState();
     updateProgress();
+    if (focusedValue) {
+      Array.from(elements.options.querySelectorAll("button"))
+        .find((button) => button.dataset.value === focusedValue)
+        ?.focus({ preventScroll: true });
+    }
   }
 
   function updateNextState() {
@@ -790,9 +805,13 @@ const init = () => {
     }
   }
 
-  function goToStep(stepIndex: number) {
+  function goToStep(stepIndex: number, moveFocus = false) {
     state.currentStep = Math.min(Math.max(stepIndex, 0), totalSteps - 1);
     renderStep();
+    if (moveFocus) {
+      elements.question.focus({ preventScroll: true });
+      elements.quizShell.scrollIntoView({ block: "start" });
+    }
   }
 
   function getRecommendationCopy(rec: QuizResults["recommendations"][number]): {
@@ -1141,7 +1160,7 @@ const init = () => {
     if (state.currentStep === quizQuestions.length) {
       showResults(calculateResults(state.answers));
     } else if (state.currentStep > 0) {
-      goToStep(state.currentStep - 1);
+      goToStep(state.currentStep - 1, true);
     }
   });
 
@@ -1177,7 +1196,7 @@ const init = () => {
       showResults(calculateResults(state.answers));
       return;
     }
-    goToStep(state.currentStep + 1);
+    goToStep(state.currentStep + 1, true);
   });
 
   renderStep();
