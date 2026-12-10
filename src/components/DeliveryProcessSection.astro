@@ -14,13 +14,13 @@ export interface Props {
 
 const {
   title = "Erst prüfen, dann Agenten bauen.",
-  subtitle = "Ein KI-Agent wird nicht einfach an Postfach, CRM oder Dokumente gehängt. Wir klären Zweck, Datenfluss, Zugriffe und Freigaben, bauen einen begrenzten Ersteinsatz und stabilisieren ihn vor dem Betrieb.",
+  subtitle = "Ein KI-Agent wird nicht einfach an Postfach, CRM oder Dokumente gehängt. Wir prüfen Zweck, Datenfluss, Zugriffe und Freigaben, bauen einen begrenzten Ersteinsatz und stabilisieren ihn vor dem Betrieb.",
   steps = [
     {
       number: 1,
       title: "Prüfen",
       description:
-        "Wir prüfen, ob der Use Case agentenfähig ist und welche Grenzen vor dem ersten produktiven Test stehen müssen. Das klärt, ob Agenten überhaupt sinnvoll sind, welche Daten betroffen sind und wo Menschen prüfen müssen.",
+        "Wir prüfen, ob der Use Case agentenfähig ist und welche Grenzen vor dem ersten produktiven Test stehen müssen. Das zeigt, ob Agenten überhaupt sinnvoll sind, welche Daten betroffen sind und wo Menschen prüfen müssen.",
       details: [
         "Zweck, Prozessgrenzen und Erfolgskriterien festlegen",
         "Datenquellen, Speicherorte und Anbieter erfassen",
@@ -35,12 +35,12 @@ const {
       number: 2,
       title: "Ersteinsatz bauen",
       description:
-        "Wir bauen einen Agenten-Workflow, der echte Arbeit vorbereitet, aber kritische Entscheidungen kontrolliert Menschen überlässt.",
+        "Wir bauen einen Agenten-Workflow, der konkrete Arbeit vorbereitet, aber kritische Entscheidungen kontrolliert Menschen überlässt.",
       details: [
         "n8n-Agent oder Agenten-Workflow als kleinster stabiler Start",
         "Anbindung an E-Mail, CRM, Kalender, Dokumente oder Wissen",
         "Toolzugriffe, Prompts und Freigaben definieren",
-        "Tests mit echten Beispielen aus deinem Alltag",
+        "Tests mit realen Beispielen aus deinem Alltag",
       ],
       duration: "2 bis 6 Wochen",
       result:
@@ -50,14 +50,14 @@ const {
       number: 3,
       title: "Stabilisieren & betreiben",
       description:
-        "Der erste Einsatz wird mit echten Fällen gehärtet und danach so betreut, dass Änderungen an Tools, Daten oder Prozessen nicht zum Risiko werden.",
+        "Der erste Einsatz wird mit realen Fällen gehärtet und danach so betreut, dass Änderungen an Tools, Daten oder Prozessen nicht zum Risiko werden.",
       details: [
         "Review-Schleifen mit Team und Prozessverantwortlichen",
         "Logging, Sonderfälle und Eskalationen nachschärfen",
         "Monitoring von Wirkung, Fehlern und Datenflüssen",
         "Anpassungen bei Tools, Feldern oder Anbieterwechseln",
       ],
-      duration: "Begleitung oder Betrieb",
+      duration: "Begleitung im Betrieb",
       result:
         "Der Agent bleibt nachvollziehbar, wartbar und kann erweitert werden, ohne die Kontrolle zu verlieren.",
     },

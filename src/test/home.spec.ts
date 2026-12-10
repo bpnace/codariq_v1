@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  HERO_CONSOLE_DISPLAY_CLOCK,
   HERO_CONSOLE_MOTION_VERSION,
   HERO_CONSOLE_STATES,
   HERO_CONSOLE_TIMING,
@@ -39,6 +40,85 @@ test("hero uses the local original image background with a diagonal white overla
   expect(heroBackground.overlay).toMatch(/to (right top|top right)|45deg/);
 });
 
+test("hero primary cta renders Agent erstellen in bold", async ({ page }) => {
+  await page.goto("/");
+
+  const primaryCtaLabel = page
+    .locator(".secure-hero__actions .secure-button--primary > span")
+    .filter({ hasText: "Agent erstellen" });
+
+  await expect(primaryCtaLabel).toBeVisible();
+
+  const fontWeight = await primaryCtaLabel.evaluate((element) =>
+    Number.parseInt(getComputedStyle(element).fontWeight, 10),
+  );
+
+  expect(fontWeight).toBeGreaterThanOrEqual(950);
+});
+
+test("hero decision panel points to the agent check with restrained motion", async ({
+  page,
+}) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
+  await page.goto("/");
+
+  const panel = page.locator(".decision-panel");
+  const cta = panel.locator("[data-hero-decision-cta]");
+
+  await expect(panel).toContainText("Nächster sinnvoller Schritt");
+  await expect(panel).toContainText("Agenten-Check starten");
+  await expect(panel).toContainText(
+    "Finde in sechs Fragen heraus, welcher Ablauf sich zuerst für einen Agenten eignet und wo Freigaben nötig sind.",
+  );
+  await expect(cta).toHaveAttribute("href", "/agent-readiness#quiz");
+  await expect(cta).toBeVisible();
+  await expect(cta).toHaveAccessibleName("Agenten-Check starten");
+
+  const ctaMotion = await cta.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const before = getComputedStyle(element, "::before");
+    const label = element.querySelector("span");
+    if (!(label instanceof HTMLElement)) {
+      throw new Error("Hero decision CTA label is missing.");
+    }
+    const labelStyle = getComputedStyle(label);
+
+    return {
+      animationName: style.animationName,
+      beforeAnimationName: before.animationName,
+      color: labelStyle.color,
+      textTransform: labelStyle.textTransform,
+    };
+  });
+
+  expect(ctaMotion.animationName).toContain("decisionCtaPulse");
+  expect(ctaMotion.beforeAnimationName).toContain("decisionCtaSweep");
+  expect(ctaMotion.color).toBe("rgb(248, 250, 252)");
+  expect(ctaMotion.textTransform).toBe("none");
+});
+
+test("hero decision panel respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const ctaMotion = await page
+    .locator("[data-hero-decision-cta]")
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      const before = getComputedStyle(element, "::before");
+
+      return {
+        animationName: style.animationName,
+        beforeAnimationName: before.animationName,
+      };
+    });
+
+  expect(ctaMotion.animationName).toBe("none");
+  expect(ctaMotion.beforeAnimationName).toBe("none");
+});
+
 test("mobile hero uses the compact background and skips enterprise motion", async ({
   page,
 }) => {
@@ -63,21 +143,298 @@ test("mobile hero uses the compact background and skips enterprise motion", asyn
   expect(enterpriseMotionRequests).toEqual([]);
 });
 
-test("trust badges use local badge assets", async ({ page }) => {
+test("trust badges render visible inline icons", async ({ page }) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
   await page.goto("/");
 
-  const sources = await page
-    .locator(".trust-pill__icon")
-    .evaluateAll((icons) => icons.map((icon) => icon.getAttribute("src")));
+  await page.locator("#trust-bar").scrollIntoViewIfNeeded();
+  const icons = page.locator(".trust-pill__icon");
+  await expect(icons).toHaveCount(3);
+  await expect(icons.first()).toBeVisible();
 
-  expect(sources).toEqual([
-    "/images/badges/gdpr-ready.webp",
-    "/images/badges/EU-hosted.webp",
-    "/images/badges/remote-only.webp",
-  ]);
-  expect(sources.every((source) => source?.startsWith("/images/badges/"))).toBe(
-    true,
+  const iconMetrics = await icons.evaluateAll((elements) =>
+    elements.map((icon) => {
+      const rect = icon.getBoundingClientRect();
+      const style = getComputedStyle(icon);
+
+      return {
+        pathCount: icon.querySelectorAll("path").length,
+        width: rect.width,
+        height: rect.height,
+        stroke: style.stroke,
+      };
+    }),
   );
+
+  expect(iconMetrics.every((icon) => icon.pathCount > 0)).toBe(true);
+  expect(iconMetrics.every((icon) => icon.width >= 36)).toBe(true);
+  expect(iconMetrics.every((icon) => icon.height >= 36)).toBe(true);
+  expect(
+    iconMetrics.every((icon) => icon.stroke === "rgb(255, 255, 255)"),
+  ).toBe(true);
+});
+
+test("home keeps contextual landing-page links on matching proof cards", async ({
+  page,
+}) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
+  await page.goto("/");
+  await page.addStyleTag({
+    content:
+      ".ccm-root { display: none !important; pointer-events: none !important; }",
+  });
+
+  await expect(page.locator("#seo-einstiege")).toHaveCount(0);
+
+  const section = page.locator("#testimonials");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toBeVisible();
+  await expect(
+    section.getByText("Typische Engpässe", { exact: true }),
+  ).toBeVisible();
+
+  await expect(section.locator("[data-contextual-entry-links]")).toHaveCount(0);
+
+  const cardLinks = section.locator("a.proof-card");
+  await expect(cardLinks).toHaveCount(6);
+  const linkTargets = await cardLinks.evaluateAll((anchors) =>
+    anchors.map((anchor) => ({
+      href: anchor.getAttribute("href"),
+      text: anchor.textContent?.trim(),
+    })),
+  );
+
+  expect(linkTargets).toEqual([
+    {
+      href: "/ki-terminvorbereitung",
+      text: expect.stringContaining("KI-Terminvorbereitung"),
+    },
+    {
+      href: "/ki-wissensmanagement",
+      text: expect.stringContaining("KI-Wissensmanagement"),
+    },
+    {
+      href: "/ki-anfragebearbeitung",
+      text: expect.stringContaining("KI-Anfragebearbeitung"),
+    },
+    {
+      href: "/ki-entscheidungsgrundlage",
+      text: expect.stringContaining("KI-Entscheidungsgrundlage"),
+    },
+    {
+      href: "/ki-management-reporting",
+      text: expect.stringContaining("KI-Management-Reporting"),
+    },
+    {
+      href: "/ki-dokumentenablage",
+      text: expect.stringContaining("KI-Dokumentenablage"),
+    },
+  ]);
+  expect(
+    linkTargets.every((target) => !target.href?.startsWith("/blog/")),
+  ).toBe(true);
+
+  await expect(
+    section.getByRole("link", { name: "Jetzt Projekt anfragen" }),
+  ).toHaveAttribute("href", "#final-cta");
+  await expect(section.locator(".proof-suite__cta a")).toHaveCount(1);
+
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Terminvorbereitung" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-terminvorbereitung");
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Wissensmanagement" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-wissensmanagement");
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Anfragebearbeitung" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-anfragebearbeitung");
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Entscheidungsgrundlage" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-entscheidungsgrundlage");
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Management-Reporting" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-management-reporting");
+  await expect(
+    section
+      .locator(".proof-card")
+      .filter({ hasText: "KI-Dokumentenablage" })
+      .first(),
+  ).toHaveAttribute("href", "/ki-dokumentenablage");
+
+  await expect(section.locator(".proof-card__link")).toHaveCount(0);
+
+  const teamCard = section
+    .locator(".proof-card")
+    .filter({ hasText: "KI-Wissensmanagement" })
+    .first();
+  await teamCard.scrollIntoViewIfNeeded();
+  const previousHomeScrollY = await page.evaluate(() => window.scrollY);
+  await teamCard.click();
+  await expect(page).toHaveURL(/\/ki-wissensmanagement$/);
+  await page.goBack({ waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(/\/$/);
+  await page.waitForFunction(
+    (expectedScrollY) => Math.abs(window.scrollY - expectedScrollY) < 120,
+    previousHomeScrollY,
+  );
+});
+
+test("home proof card links draw one tapered CTA-green marker loop around metric words", async ({
+  page,
+}) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
+  await page.goto("/");
+  await page.addStyleTag({
+    content:
+      ".ccm-root { display: none !important; pointer-events: none !important; }",
+  });
+
+  const section = page.locator("#testimonials");
+  await section.scrollIntoViewIfNeeded();
+
+  const cardLinks = section.locator("a.proof-card");
+  await expect(cardLinks).toHaveCount(6);
+  await expect(cardLinks.locator(".proof-card__scribble")).toHaveCount(6);
+  await expect(cardLinks.locator(".proof-card__cue")).toHaveCount(0);
+  await expect(cardLinks.locator(".proof-card__action")).toHaveCount(0);
+
+  await expect(cardLinks.locator(".proof-card__result strong")).toHaveText([
+    "Termin",
+    "Antwort",
+    "Anfrage",
+    "Stand",
+    "Überblick",
+    "Ablage",
+  ]);
+
+  const firstCard = cardLinks.first();
+  const initialScribble = await firstCard.evaluate((card) => {
+    const scribble = card.querySelector<SVGSVGElement>(".proof-card__scribble");
+    const marker = card.querySelector<SVGPathElement>(
+      ".proof-card__scribble-stroke",
+    );
+    const metric = card.querySelector<HTMLElement>(
+      ".proof-card__result strong",
+    );
+    const metricLabel = card.querySelector<HTMLElement>(
+      ".proof-card__metric-label",
+    );
+    const reveal = card.querySelector<SVGPathElement>(
+      ".proof-card__scribble-reveal",
+    );
+    const metricStyle = metric ? getComputedStyle(metric) : null;
+    const metricLabelStyle = metricLabel ? getComputedStyle(metricLabel) : null;
+
+    return {
+      ariaHidden: scribble?.getAttribute("aria-hidden"),
+      dashOffset: reveal
+        ? Number.parseFloat(getComputedStyle(reveal).strokeDashoffset)
+        : -1,
+      focusable: scribble?.getAttribute("focusable"),
+      fill: marker ? getComputedStyle(marker).fill : "",
+      markerMask: marker?.getAttribute("mask") ?? "",
+      metricColor: metricStyle?.color ?? "",
+      metricFontFamily: metricStyle?.fontFamily ?? "",
+      metricFontSize: metricStyle?.fontSize ?? "",
+      metricFontWeight: metricStyle?.fontWeight ?? "",
+      metricLabelShadow: metricLabelStyle?.textShadow ?? "",
+      metricLabelStrokeWidth:
+        metricLabelStyle?.getPropertyValue("-webkit-text-stroke-width") ?? "",
+      metricText: metric?.textContent?.trim() ?? "",
+      opacity: scribble
+        ? Number.parseFloat(getComputedStyle(scribble).opacity)
+        : -1,
+      pathCount: card.querySelectorAll(".proof-card__scribble-stroke").length,
+      pointerEvents: scribble ? getComputedStyle(scribble).pointerEvents : "",
+      revealPathCount: card.querySelectorAll(".proof-card__scribble-reveal")
+        .length,
+      stroke: marker ? getComputedStyle(marker).stroke : "",
+    };
+  });
+
+  expect(initialScribble.ariaHidden).toBe("true");
+  expect(initialScribble.focusable).toBe("false");
+  expect(initialScribble.pointerEvents).toBe("none");
+  expect(initialScribble.opacity).toBe(0);
+  expect(initialScribble.pathCount).toBe(1);
+  expect(initialScribble.revealPathCount).toBe(1);
+  expect(initialScribble.fill).toBe("rgb(20, 184, 166)");
+  expect(initialScribble.markerMask).toContain("proof-card-scribble-mask-0");
+  expect(initialScribble.metricColor).toBe("rgb(11, 18, 32)");
+  expect(initialScribble.metricFontFamily).toContain("Satoshi");
+  expect(initialScribble.metricFontFamily).not.toContain("CodecPro");
+  expect(initialScribble.metricFontSize).toBe("24.8px");
+  expect(initialScribble.metricFontWeight).toBe("950");
+  expect(initialScribble.metricLabelShadow).toContain("rgb(11, 18, 32)");
+  expect(initialScribble.metricLabelStrokeWidth).not.toBe("0px");
+  expect(initialScribble.metricText).toBe("Termin");
+  expect(initialScribble.stroke).toBe("none");
+  expect(initialScribble.dashOffset).toBe(1);
+
+  await firstCard.hover();
+
+  await expect
+    .poll(
+      async () =>
+        firstCard.evaluate((card) => {
+          const scribble = card.querySelector<SVGSVGElement>(
+            ".proof-card__scribble",
+          );
+          const reveal = card.querySelector<SVGPathElement>(
+            ".proof-card__scribble-reveal",
+          );
+          const opacity = scribble
+            ? Number.parseFloat(getComputedStyle(scribble).opacity)
+            : 0;
+          const dashOffset = reveal
+            ? Number.parseFloat(getComputedStyle(reveal).strokeDashoffset)
+            : 1;
+
+          return opacity > 0.7 && dashOffset < 1;
+        }),
+      { timeout: 1500 },
+    )
+    .toBe(true);
+
+  const hoverScribble = await firstCard.evaluate((card) => {
+    const scribble = card.querySelector<SVGSVGElement>(".proof-card__scribble");
+    const reveal = card.querySelector<SVGPathElement>(
+      ".proof-card__scribble-reveal",
+    );
+
+    return {
+      dashOffset: reveal
+        ? Number.parseFloat(getComputedStyle(reveal).strokeDashoffset)
+        : 1,
+      opacity: scribble
+        ? Number.parseFloat(getComputedStyle(scribble).opacity)
+        : 0,
+    };
+  });
+
+  expect(hoverScribble.opacity).toBeGreaterThan(0.7);
+  expect(hoverScribble.dashOffset).toBeLessThan(1);
 });
 
 test("home renders CCM19 and a debug-capable consent-mode google tag", async ({
@@ -164,7 +521,7 @@ test("hero agent panel cycles live metrics and review alerts", async ({
     initialState.id,
   );
   await expect(consolePanel.locator("[data-hero-clock]")).toHaveText(
-    initialState.clock,
+    HERO_CONSOLE_DISPLAY_CLOCK,
   );
   await expect(consolePanel.locator("[data-hero-saved-time]")).toHaveText(
     initialState.savedTime,
@@ -206,7 +563,7 @@ test("hero agent panel cycles live metrics and review alerts", async ({
 
   await page.waitForTimeout(2200);
   await expect(consolePanel.locator("[data-hero-clock]")).toHaveText(
-    initialState.clock,
+    HERO_CONSOLE_DISPLAY_CLOCK,
   );
   await expect(consolePanel.locator("[data-hero-saved-time]")).toHaveText(
     initialState.savedTime,
@@ -255,6 +612,9 @@ test("hero agent panel cycles live metrics and review alerts", async ({
 
   await expect(consolePanel.locator("[data-hero-live-copy]")).toHaveText(
     firstUpdateState.liveCopy,
+  );
+  await expect(consolePanel.locator("[data-hero-clock]")).toHaveText(
+    HERO_CONSOLE_DISPLAY_CLOCK,
   );
   await expect(
     consolePanel.locator(
@@ -405,7 +765,10 @@ test("home keeps a fixed bottom blur gradient over the viewport", async ({
 
     return {
       afterBackground: afterStyle.backgroundImage,
+      afterBottom: afterStyle.bottom,
       afterContent: afterStyle.content,
+      afterHeight: afterStyle.height,
+      afterTop: afterStyle.top,
       beforeBackground: beforeStyle.backgroundImage,
       beforeContent: beforeStyle.content,
       beforeMaskImage: beforeStyle.maskImage,
@@ -437,30 +800,37 @@ test("home keeps a fixed bottom blur gradient over the viewport", async ({
   expect(initialVeil.left).toBe(0);
   expect(initialVeil.right).toBe(initialVeil.viewportWidth);
   expect(initialVeil.bottom).toBe(initialVeil.viewportHeight);
-  expect(
-    Math.abs(initialVeil.height - initialVeil.viewportHeight * 0.125),
-  ).toBeLessThanOrEqual(1);
-  expect(initialVeil.afterContent).toBe('""');
-  expect(initialVeil.afterBackground).toContain("linear-gradient");
-  expect(initialVeil.afterBackground).toContain("rgba(3, 7, 18");
-  expect(initialVeil.afterBackground).not.toContain("247, 250, 252");
+  const expectedVeilHeight = Math.min(
+    Math.max(7 * 16, initialVeil.viewportHeight * 0.13),
+    9 * 16,
+  );
+  expect(Math.abs(initialVeil.height - expectedVeilHeight)).toBeLessThanOrEqual(
+    1,
+  );
+  expect(initialVeil.afterContent).toBe("none");
+  expect(initialVeil.afterBackground).toBe("none");
   expect(initialVeil.beforeContent).toBe("none");
   expect(initialVeil.beforeBackground).toBe("none");
   expect(initialVeil.beforeMaskImage).toBe("none");
   expect(initialVeil.beforeOpacity).toBe("1");
   expect(initialVeil.layers).toHaveLength(3);
-  expect(initialVeil.layers[0].backdropFilter).toContain("blur(0px)");
-  expect(initialVeil.layers[1].backdropFilter).toContain("blur(4px)");
-  expect(initialVeil.layers[2].backdropFilter).toContain("blur(20px)");
+  expect(initialVeil.layers[0].backdropFilter).toContain("blur(4px)");
+  expect(initialVeil.layers[1].backdropFilter).toContain("blur(14px)");
+  expect(initialVeil.layers[2].backdropFilter).toContain("blur(44px)");
   expect(
     initialVeil.layers.every(
       ({ maskImage, webkitMaskImage }) =>
         maskImage.includes("linear-gradient") &&
         webkitMaskImage.includes("linear-gradient") &&
-        !maskImage.includes("rgb(0, 0, 0) 12%") &&
-        !maskImage.includes("rgb(0, 0, 0) 6%"),
+        maskImage.includes("rgba(0, 0, 0, 0) 0%") &&
+        webkitMaskImage.includes("rgba(0, 0, 0, 0) 0%") &&
+        !maskImage.includes("3, 7, 18") &&
+        !webkitMaskImage.includes("3, 7, 18"),
     ),
   ).toBe(true);
+  expect(initialVeil.layers[0].maskImage).toContain("rgba(0, 0, 0, 0) 24%");
+  expect(initialVeil.layers[1].maskImage).toContain("rgba(0, 0, 0, 0) 48%");
+  expect(initialVeil.layers[2].maskImage).toContain("rgba(0, 0, 0, 0) 68%");
 
   await page.evaluate(() => {
     document.documentElement.style.scrollBehavior = "auto";
@@ -489,7 +859,7 @@ test("home keeps a fixed bottom blur gradient over the viewport", async ({
   );
 });
 
-test("desktop nav stays on homepage anchors", async ({ page }) => {
+test("desktop nav links to the Academy and homepage sections", async ({ page }) => {
   await page.goto("/");
   const nav = page.locator("#main-nav");
 
@@ -499,9 +869,8 @@ test("desktop nav stays on homepage anchors", async ({ page }) => {
   await expect(nav.locator('a[href="/#testimonials"]')).toHaveText(
     "Referenzen",
   );
-  await expect(nav.locator('a[href="/#final-cta"]').first()).toHaveText(
-    "Kontakt",
-  );
+  await expect(nav.locator('a[href="/akademie"]')).toHaveText("KI-Akademie");
+  await expect(nav.locator('a[href="/#contact-form"]')).toBeVisible();
 
   await expect(nav.locator('a[href="/ki-agenten-kmu"]')).toHaveCount(0);
   await expect(nav.locator('a[href="/dsgvo-ki-agenten"]')).toHaveCount(0);
@@ -509,7 +878,7 @@ test("desktop nav stays on homepage anchors", async ({ page }) => {
   await expect(nav.locator('a[href="/faq"]')).toHaveCount(0);
 });
 
-test("desktop nav anchors land directly below fixed header", async ({
+test("desktop nav anchors land directly below the header", async ({
   page,
 }) => {
   await page.goto("/");
@@ -521,7 +890,6 @@ test("desktop nav anchors land directly below fixed header", async ({
     { href: "/#process", id: "process" },
     { href: "/#benefits", id: "benefits" },
     { href: "/#testimonials", id: "testimonials" },
-    { href: "/#final-cta", id: "final-cta" },
   ];
 
   for (const target of targets) {
@@ -566,7 +934,7 @@ test("pain list uses agent reframing", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      "Tools, Daten und Abläufe sind vorhanden. Aber solange Datenflüsse, Freigaben, Sonderfälle und Verantwortlichkeiten offen sind, wird ein Agent im echten Betrieb zum Risiko.",
+      "Tools, Daten und Abläufe sind vorhanden. Aber solange Datenflüsse, Freigaben, Sonderfälle und Verantwortlichkeiten offen sind, wird ein Agent im Betrieb zum Risiko.",
     ),
   ).toBeVisible();
 });
@@ -580,7 +948,7 @@ test("testimonials mix two feedback quotes with team use cases", async ({
   await section.scrollIntoViewIfNeeded();
   await expect(
     section.getByRole("heading", {
-      name: "Wo Agenten Teams wirklich entlasten können",
+      name: "Wo Agenten Teams Arbeit abnehmen",
     }),
   ).toBeVisible();
   await expect(
@@ -595,18 +963,16 @@ test("testimonials mix two feedback quotes with team use cases", async ({
     "Nutzen für Backoffice",
   ]);
   await expect(section.locator(".proof-card__meta strong")).toHaveText([
-    "Terminmappe vor dem Gespräch",
-    "Teamwissen ohne Zuruf",
-    "Anfragen sauber einordnen",
-    "Entscheidungen mit vorbereitetem Stand",
-    "Chef-Überblick ohne Nachfragen",
-    "Daten und Unterlagen vorsortieren",
+    "KI-Terminvorbereitung",
+    "KI-Wissensmanagement",
+    "KI-Anfragebearbeitung",
+    "KI-Entscheidungsgrundlage",
+    "KI-Management-Reporting",
+    "KI-Dokumentenablage",
   ]);
-  await expect(section.getByText("Terminmappe vor dem Gespräch")).toBeVisible();
-  await expect(section.getByText("Anfragen sauber einordnen")).toBeVisible();
-  await expect(
-    section.getByText("Daten und Unterlagen vorsortieren"),
-  ).toBeVisible();
+  await expect(section.getByText("KI-Terminvorbereitung")).toBeVisible();
+  await expect(section.getByText("KI-Anfragebearbeitung")).toBeVisible();
+  await expect(section.getByText("KI-Dokumentenablage")).toBeVisible();
 
   await expect(section.locator(".proof-card__body")).toHaveCount(6);
   await expect(section.locator('[data-proof-kind="feedback"]')).toHaveCount(2);
@@ -624,16 +990,120 @@ test("testimonials mix two feedback quotes with team use cases", async ({
   ).toHaveLength(2);
 
   await expect(
-    section.getByRole("link", { name: "Fall einordnen" }),
-  ).toBeVisible();
-  await expect(section.locator(".proof-card")).toHaveCount(6);
+    section.getByRole("link", { name: "Jetzt Projekt anfragen" }),
+  ).toHaveAttribute("href", "#final-cta");
+  await expect(section.locator("[data-contextual-entry-links]")).toHaveCount(0);
+  await expect(section.locator(".proof-card__link")).toHaveCount(0);
+  await expect(section.locator("a.proof-card")).toHaveCount(6);
+  await expect(section.locator(".proof-card__cue")).toHaveCount(0);
+  await expect(section.locator(".proof-card__scribble")).toHaveCount(6);
+  await expect(section.locator(".proof-card__result strong")).toHaveText([
+    "Termin",
+    "Antwort",
+    "Anfrage",
+    "Stand",
+    "Überblick",
+    "Ablage",
+  ]);
   await expect(section.getByText("Triage")).toHaveCount(0);
   await expect(section.getByText("Scope")).toHaveCount(0);
   await expect(section.getByText("Prompts")).toHaveCount(0);
   await expect(section.getByText("Logging")).toHaveCount(0);
 });
 
+test("home FAQ desktop columns expand independently", async ({ page }) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/");
+  await page.addStyleTag({
+    content: `
+      #home-faq .enterprise-card,
+      #home-faq .enterprise-reveal,
+      #home-faq [data-home-faq-item],
+      #home-faq [data-home-faq-item] * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+    `,
+  });
+
+  const section = page.locator("#home-faq");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator("[data-home-faq-column]")).toHaveCount(2);
+  await expect(
+    section.locator('[data-home-faq-column="1"] [data-home-faq-item]'),
+  ).toHaveCount(4);
+  await expect(
+    section.locator('[data-home-faq-column="2"] [data-home-faq-item]'),
+  ).toHaveCount(4);
+
+  const readMetrics = async () =>
+    section.evaluate((faqSection) => {
+      const readColumn = (column: Element | null) => {
+        if (!(column instanceof HTMLElement)) {
+          throw new Error("FAQ column is missing.");
+        }
+
+        const columnRect = column.getBoundingClientRect();
+        const items = Array.from(
+          column.querySelectorAll<HTMLElement>("[data-home-faq-item]"),
+        );
+
+        return {
+          height: columnRect.height,
+          itemHeights: items.map((item) => item.getBoundingClientRect().height),
+          itemTops: items.map(
+            (item) => item.getBoundingClientRect().top - columnRect.top,
+          ),
+        };
+      };
+
+      return {
+        left: readColumn(
+          faqSection.querySelector('[data-home-faq-column="1"]'),
+        ),
+        right: readColumn(
+          faqSection.querySelector('[data-home-faq-column="2"]'),
+        ),
+      };
+    });
+
+  const closedMetrics = await readMetrics();
+
+  await section
+    .locator('[data-home-faq-column="2"] [data-home-faq-item]')
+    .nth(1)
+    .locator("summary")
+    .click();
+
+  const openMetrics = await readMetrics();
+
+  expect(openMetrics.right.height).toBeGreaterThan(closedMetrics.right.height);
+  expect(
+    Math.abs(openMetrics.left.height - closedMetrics.left.height),
+  ).toBeLessThan(1);
+  for (const [
+    index,
+    closedHeight,
+  ] of closedMetrics.left.itemHeights.entries()) {
+    expect(
+      Math.abs(openMetrics.left.itemHeights[index] - closedHeight),
+    ).toBeLessThan(1);
+  }
+  for (const [index, closedTop] of closedMetrics.left.itemTops.entries()) {
+    expect(Math.abs(openMetrics.left.itemTops[index] - closedTop)).toBeLessThan(
+      1,
+    );
+  }
+});
+
 test("testimonial cards blur in with a randomized order", async ({ page }) => {
+  await page.route("https://cloud.ccm19.de/**", async (route) => {
+    await route.abort();
+  });
   await page.goto("/");
 
   const section = page.locator("#testimonials");
@@ -739,11 +1209,9 @@ test("testimonial cards blur in with a randomized order", async ({ page }) => {
   );
 });
 
-test("final cta keeps form submit separate from calendar booking", async ({
+test("final cta submits the contact form without an external calendar", async ({
   page,
 }) => {
-  const scheduleUrl =
-    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ20waM7c1kcdYXBfRS0TPxCy0ESIBNKTbcfpQuoQJXW-jjtyb9_BRb9DjeCoN2D5BqrsbsxurS2?gv=true";
   const submittedPayloads: FinalCtaSubmissionPayload[] = [];
   await page.route("**/webhook-proxy.php", async (route) => {
     submittedPayloads.push(
@@ -794,10 +1262,6 @@ test("final cta keeps form submit separate from calendar booking", async ({
           formElement.querySelector(".secure-action-row"),
           "action row",
         ),
-        calendar: rectOfElement(
-          formElement.querySelector(".secure-calendar-action"),
-          "calendar action",
-        ),
         card: rectOfElement(card, "form card"),
         privacy: rectOfElement(
           formElement.querySelector(".secure-privacy"),
@@ -821,6 +1285,20 @@ test("final cta keeps form submit separate from calendar booking", async ({
     "placeholder",
     /Termine vorbereiten, Leads anreichern, interne Daten durchsuchen/,
   );
+  const dataProcessingConsent = form.locator(
+    "#contact-data-processing-consent",
+  );
+  const newsletterConsent = form.locator("#contact-newsletter-consent");
+  await expect(
+    form.getByText(
+      "Ich bin damit einverstanden, dass CODARIQ meine Angaben zur Bearbeitung meiner Anfrage und Rückmeldung verarbeitet.",
+    ),
+  ).toBeVisible();
+  await expect(
+    form.getByText("CODARIQ Newsletter mit KI-Updates abonnieren."),
+  ).toBeVisible();
+  await expect(dataProcessingConsent).not.toBeChecked();
+  await expect(newsletterConsent).not.toBeChecked();
 
   const submitButton = form.locator('button[type="submit"]');
   await expect(submitButton).toHaveCount(1);
@@ -858,31 +1336,11 @@ test("final cta keeps form submit separate from calendar booking", async ({
     ),
   ).toHaveCount(0);
 
-  const schedulingButton = form.getByRole("link", {
-    name: "30 min Potenzialgespräch über Google Calendar buchen",
-  });
-  await expect(schedulingButton).toBeVisible();
-  await expect(schedulingButton).toHaveAttribute("href", scheduleUrl);
-  await expect(schedulingButton).toHaveAttribute("target", "_blank");
-  await expect(
-    schedulingButton.locator("svg.secure-calendar-action__icon"),
-  ).toHaveCSS("width", "24px");
-  await expect(schedulingButton).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
-  );
-  await expect(schedulingButton).toHaveCSS("color", "rgb(15, 118, 110)");
-  await expect(form.locator(".secure-action-divider")).toBeVisible();
   await expect(form.locator(".secure-messages")).toHaveCount(0);
   await expect(
     form.locator('a[href*="calendar.google.com/calendar/appointments"]'),
-  ).toHaveCount(1);
-
-  await expect(
-    form.locator('button[type="submit"]', {
-      hasText: "Termin buchen",
-    }),
   ).toHaveCount(0);
+  await expect(form.locator("[data-calendar-schedule-url]")).toHaveCount(0);
 
   const errorAnimation = submitButton.evaluate(
     (button) =>
@@ -932,6 +1390,18 @@ test("final cta keeps form submit separate from calendar booking", async ({
   await expect.poll(formCardReady).toBe(true);
   await expect(submitButton).toBeVisible();
   await page.waitForTimeout(3200);
+  await submitButton.click();
+  expect(submittedPayloads).toHaveLength(0);
+  await expect(form.locator("#data-processing-consent-error")).toHaveText(
+    "Bitte bestätige, dass wir deine Angaben zur Anfrage verarbeiten dürfen.",
+  );
+
+  await dataProcessingConsent.check();
+  await expect(dataProcessingConsent).toBeChecked();
+  await expect(newsletterConsent).not.toBeChecked();
+  await newsletterConsent.check();
+  await expect(newsletterConsent).toBeChecked();
+
   const successAnimation = submitButton.evaluate(
     (button) =>
       new Promise<string>((resolve) => {
@@ -957,6 +1427,8 @@ test("final cta keeps form submit separate from calendar booking", async ({
     phone: "+49 30 123456",
     message: "Bitte pruefen, welcher Agent Termine vorbereiten kann.",
     source: "final_cta",
+    dataProcessingConsent: true,
+    newsletterConsent: true,
   });
   expect(typeof payload.timestamp).toBe("string");
   expect(typeof payload.userAgent).toBe("string");
@@ -964,6 +1436,18 @@ test("final cta keeps form submit separate from calendar booking", async ({
   await expect(submitButton).toHaveText("Anfrage angekommen");
   await expect(submitButton).toBeDisabled();
   await expect(form.getByText("Danke! Ich melde mich bei dir.")).toHaveCount(0);
+});
+
+test("desktop contact CTA leads directly to the contact form", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cta = page.locator('#main-nav a[href="/#contact-form"]');
+  await expect(cta).toBeVisible();
+  await expect(cta).toContainText("Kontakt aufnehmen");
+  await cta.click();
+  await expect(page).toHaveURL(/\/#contact-form$/);
+  await expect(page.locator("#contact-form")).toBeVisible();
 });
 
 test("final cta keeps response feedback static for reduced motion", async ({
@@ -1056,13 +1540,15 @@ test("featured benefits system card has a subtle animated highlight", async ({
   await expect(systemCard.getByText("Kontrolliert nutzbar")).toBeVisible();
   await expect(
     page.getByRole("heading", {
-      name: "Individuelles Angebot benötigt?",
+      name: "Etwas ganz anderes wird benötigt?",
     }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Umfang klären" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Individuelle Anfrage stellen" }),
+  ).toBeVisible();
   await expect(
     page.getByText(
-      "Kein IT-Wissen nötig. Wir klären Prozess und Verantwortung.",
+      "Kein IT-Wissen nötig. Wir prüfen Prozess und Verantwortung.",
     ),
   ).toBeVisible();
 

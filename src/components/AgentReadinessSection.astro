@@ -16,8 +16,8 @@ const defaultProblems = [
   {
     title: "Tools sind da, aber Datenflüsse nicht",
     description:
-      "CRM, Postfach, Kalender, Cloud-Dokumente und Projekttools laufen nebeneinander. Für Menschen ist das gewohnt, für einen Agenten fehlen klare Quellen, Übergaben und Grenzen.",
-    outcome: "Erst Datenfluss klären.",
+      "CRM, Postfach, Kalender, Cloud-Dokumente und Projekttools laufen nebeneinander. Für Menschen ist das gewohnt, für einen Agenten fehlen eindeutige Quellen, Übergaben und Grenzen.",
+    outcome: "Erst Datenfluss prüfen.",
     solution:
       "Ablauf-Check mit Quellen, Zwecken, Speicherorten und Übergaben, bevor ein Agent produktiv arbeitet.",
     icon: "mail",
@@ -28,7 +28,7 @@ const defaultProblems = [
       "Einzelne Tools liefern erste Ergebnisse, aber niemand hat festgelegt, welche Daten genutzt werden dürfen, wann Freigaben nötig sind und wer verantwortlich bleibt.",
     outcome: "Kontrolle vor Einsatz.",
     solution:
-      "Agenten-Setup mit Rollen, Zugriffen, Human-in-the-loop und klaren Grenzen für jede Aktion.",
+      "Agenten-Setup mit Rollen, Zugriffen, Human-in-the-loop und eindeutigen Grenzen für jede Aktion.",
     icon: "document",
   },
   {
@@ -53,8 +53,8 @@ const defaultProblems = [
 
 const {
   title = "Deine Prozesse sind noch nicht bereit für sichere KI-Agenten.",
-  subtitle = "Tools, Daten und Abläufe sind vorhanden. Aber solange Datenflüsse, Freigaben, Sonderfälle und Verantwortlichkeiten offen sind, wird ein Agent im echten Betrieb zum Risiko.",
-  closingText = "Wir starten nicht mit dem Tool, sondern mit dem Prozess. Erst klären wir Datenflüsse, Rollen und Freigaben, dann bauen wir den kleinsten Agenten-Workflow, der sicher produktiv getestet werden kann.",
+  subtitle = "Tools, Daten und Abläufe sind vorhanden. Aber solange Datenflüsse, Freigaben, Sonderfälle und Verantwortlichkeiten offen sind, wird ein Agent im Betrieb zum Risiko.",
+  closingText = "Wir starten nicht mit dem Tool, sondern mit dem Prozess. Erst ordnen wir Datenflüsse, Rollen und Freigaben, dann bauen wir den kleinsten Agenten-Workflow, der sicher produktiv getestet werden kann.",
   problems = defaultProblems,
 } = Astro.props;
 ---
@@ -93,7 +93,7 @@ const {
         <strong>Kontrolliert starten</strong>
         <p>{closingText}</p>
       </div>
-      <a href="/#final-cta">Ersten Agenten einordnen</a>
+      <a href="/#final-cta">Jetzt Agent erstellen</a>
     </div>
   </div>
 </section>
