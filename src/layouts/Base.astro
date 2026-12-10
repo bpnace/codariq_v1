@@ -44,6 +44,7 @@ if (pathname !== "/" && pathname.endsWith("/")) {
 if (pathname === "/index") {
   pathname = "/";
 }
+const showAcademyNotice = pathname === "/";
 const solidNavBackgroundRoutes = new Set([
   "/impressum",
   "/datenschutz",
@@ -770,6 +771,77 @@ const ccm19ScriptSrc =
       gtag("config", "G-PV0P0WH6KY");
     </script>
     <link rel="stylesheet" href="/mobile-contact-v2.css" />
+    <style is:inline data-academy-nav-style>
+      @media (40rem <= width < 64rem) {
+        #main-nav {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          gap: 12px;
+        }
+
+        #nav-links {
+          gap: 14px;
+          white-space: nowrap;
+        }
+
+        #nav-links > a {
+          margin-inline: 0;
+        }
+
+        #main-nav [data-nav-slot="actions"] > div {
+          display: none;
+        }
+      }
+    </style>
+    {
+      showAcademyNotice && (
+        <style is:inline data-academy-notice-style>
+          [data-academy-notice-header] {
+            will-change: auto;
+          }
+
+          .academy-notice {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 14px;
+            min-height: 44px;
+            padding: 10px 16px;
+            background: #f3cf69;
+            color: #342818;
+            font-size: 15px;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+          }
+
+          .academy-notice strong {
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+          }
+
+          .academy-notice:focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: -3px;
+          }
+
+          @media (width < 40rem) {
+            [data-academy-notice-header] {
+              background: #f7fafc !important;
+              backdrop-filter: none;
+              -webkit-backdrop-filter: none;
+            }
+
+            .academy-notice {
+              flex-direction: column;
+              gap: 2px;
+              font-size: 14px;
+            }
+          }
+        </style>
+      )
+    }
   </head>
 
   <body
@@ -788,7 +860,10 @@ const ccm19ScriptSrc =
     <div class="min-h-screen flex flex-col">
       <header
         class={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${forceNavSolid ? "nav-scrolled" : ""}`}
-        style="position: fixed !important; transform: translateY(0) !important;"
+        data-academy-notice-header={showAcademyNotice ? "" : undefined}
+        style={showAcademyNotice
+          ? "position: sticky !important;"
+          : "position: fixed !important; transform: translateY(0) !important;"}
       >
         <!-- Header content will be added here -->
         <nav
@@ -868,9 +943,10 @@ const ccm19ScriptSrc =
               >Referenzen</a
             >
             <a
-              href="/#final-cta"
+              href="/akademie"
               class="nav-link transition-colors font-medium text-sm md:text-base"
-              >Kontakt</a
+              aria-current={pathname === "/akademie" ? "page" : undefined}
+              >KI-Akademie</a
             >
           </div>
 
@@ -944,13 +1020,26 @@ const ccm19ScriptSrc =
               >Referenzen</a
             >
             <a
-              href="/#final-cta"
+              href="/akademie"
               class="block text-gray-800 hover:text-gray-600 transition-colors font-medium py-2"
-              >Kontakt</a
+              aria-current={pathname === "/akademie" ? "page" : undefined}
+              >KI-Akademie</a
             >
           </div>
         </div>
       </header>
+
+      {
+        showAcademyNotice && (
+          <a
+            class="academy-notice"
+            href="https://freie-ki-akademie.vercel.app/kurse/oeffentlich/ai-agents/auftrag-und-vorschlag"
+          >
+            <span>Neu in der KI-Akademie</span>
+            <strong>Was darf ein KI-Agent entscheiden?&nbsp; <span aria-hidden="true">→</span></strong>
+          </a>
+        )
+      }
 
       <main class="flex-1" id="main-content" role="main">
         <slot />
