@@ -27,7 +27,12 @@ const canonical = transformSync(
   ].join("\n"),
   { loader: "ts", minifyWhitespace: true, target: "es2020" },
 ).code.trim();
-const getData = (submitted) => {
+// These functions are serialized into the n8n renderer. Pass in the
+// canonical definitions from that renderer explicitly.
+const getData = (
+  submitted,
+  { quizQuestions, quizProjectFor, calculateResults },
+) => {
   const allowed = Object.fromEntries(
     quizQuestions.map((q) => {
       const keys = new Set((q.options || q.cards || []).map((x) => x.value));
@@ -51,7 +56,7 @@ const getData = (submitted) => {
     result: calculateResults(allowed),
   };
 };
-const getMarkup = ({ allowed, project, result }) => {
+const getMarkup = ({ allowed, project, result }, quizQuestions) => {
   const escape = (x) =>
     String(x).replace(
       /[&<>"']/g,
@@ -128,10 +133,12 @@ const markup = getMarkup.toString();
 const renderCode = [
   "function renderGeneratedQuizMail(submitted = {}) {",
   canonical,
-  "const data = (" + data + ")(submitted);",
+  "const data = (" +
+    data +
+    ")(submitted, { quizQuestions, quizProjectFor, calculateResults });",
   'return { subject: "Deine CODARIQ-Auswertung: " + data.project.title, html: (' +
     markup +
-    ")(data) };",
+    ")(data, quizQuestions) };",
   "}",
 ].join("\n");
 const subject =
@@ -168,7 +175,7 @@ if (process.argv.includes("--test")) {
     )
       throw new Error(q1);
   }
-  console.log("6 quiz mail mappings passed");
+  process.stdout.write("6 quiz mail mappings passed\n");
 } else {
-  console.log(JSON.stringify(payload));
+  process.stdout.write(JSON.stringify(payload) + "\n");
 }
