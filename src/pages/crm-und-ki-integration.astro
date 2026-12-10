@@ -5,7 +5,7 @@ const faqs = [
   {
     question: "Was ist CRM-Integration mit KI?",
     answer:
-      "CRM-Integration mit KI bedeutet, dass Anfragen, Leads, Notizen, Follow-ups oder Supportfälle automatisch gelesen, vorbereitet und sauber an das CRM übergeben werden. Ein Mensch gibt kritische Schritte frei.",
+      "CRM-Integration mit KI bedeutet, dass Anfragen, Leads, Notizen, Follow-ups oder Supportfälle automatisch gelesen, vorbereitet und mit Kontext an das CRM übergeben werden. Ein Mensch gibt kritische Schritte frei.",
     category: "Grundlagen",
   },
   {
@@ -26,11 +26,35 @@ const faqs = [
       "Wenn mehrere Tools, Kanäle, Rollen und Datenflüsse dauerhaft zusammenspielen müssen. Für einen einzelnen CRM-Ablauf reicht oft ein kleinerer Agenten-Workflow.",
     category: "Architektur",
   },
+  {
+    question: "Wie verhindert ihr Datenchaos im CRM?",
+    answer:
+      "Wir definieren führende Felder, Dublettenregeln, Schreibrechte und Prüfpunkte. Der Agent schlägt Updates vor, dokumentiert Quellen und schreibt nur dort, wo Regeln und Freigaben passen.",
+    category: "Datenqualität",
+  },
+  {
+    question: "Kann KI Leads im CRM priorisieren?",
+    answer:
+      "Ja, wenn Kriterien und Quellen benannt sind. Der Agent kann Anfragen nach Relevanz, Dringlichkeit, Segment oder Umsatzbezug sortieren und daraus Aufgaben oder Follow-up-Entwürfe vorbereiten.",
+    category: "Use Cases",
+  },
+  {
+    question: "Wie verbindet ihr CRM, E-Mail und Kalender?",
+    answer:
+      "Wir prüfen Schnittstellen, Berechtigungen und den führenden Datensatz. Danach verbinden wir nur die Schritte, die für den Ablauf nötig sind: Eingang erkennen, Kontext ergänzen, Aufgabe vorbereiten, Freigabe einholen.",
+    category: "Integration",
+  },
+  {
+    question: "Was passiert bei sensiblen Kundeninformationen?",
+    answer:
+      "Sensible Informationen bekommen engere Zugriffe, weniger Automatik und mehr Prüfung. Änderungen an Kundendaten, externe Nachrichten oder Eskalationen laufen im Vorschlagsmodus, bevor etwas im CRM landet.",
+    category: "Datenschutz",
+  },
 ];
 ---
 
 <SeoLandingPageTemplate
-  title="CRM und KI-Integration: bestehende Tools sauber verbinden | codariq"
+  title="CRM und KI-Integration: bestehende Tools kontrolliert verbinden | codariq"
   description="CRM-Integration mit bestehenden Tools: Codariq verbindet KI-Agenten mit CRM, E-Mail, Kalender und Cloud-Tools, inklusive Freigaben, Datenwegen und Logs."
   keywords="CRM Integration mit bestehenden Tools, KI Integration bestehende Systeme, KI-Integration CRM, KI-Cloud-Integration Software, KI-Cloud-Integrationslösung, KI-Cloud-Integrationsplattform, Integration KI, KI integrieren"
   breadcrumbName="CRM und KI-Integration"
@@ -45,7 +69,7 @@ const faqs = [
   introText="KI darf Arbeit vorbereiten, aber dein CRM muss die verlässliche Quelle bleiben. Deshalb planen wir Datenfelder, Schreibrechte und Freigaben, bevor ein Agent produktiv arbeitet."
   cards={[
     {
-      title: "Lead-Triage",
+      title: "Leads einordnen",
       text: "Neue Anfragen werden eingeordnet, mit Kontext angereichert und als nächste Aufgabe im CRM vorbereitet.",
     },
     {
@@ -58,12 +82,12 @@ const faqs = [
     },
   ]}
   processEyebrow="Von CRM-Feld zu Workflow"
-  processTitle="CRM-Integration funktioniert nur mit klarer Verantwortung."
-  processText="Bevor KI Kundendaten berührt, müssen Feldlogik, Datenqualität, Rechte und Zielzustand geklärt sein. Sonst entsteht schnell mehr Nacharbeit als Entlastung."
+  processTitle="CRM-Integration funktioniert nur mit vordefinierter Verantwortung."
+  processText="Bevor KI Kundendaten berührt, müssen Feldlogik, Datenqualität, Rechte und Zielzustand festgelegt sein. Sonst entsteht schnell mehr Nacharbeit als Entlastung."
   steps={[
     {
-      title: "CRM-Objekte und Felder klären",
-      text: "Wir prüfen, welche Daten wirklich relevant sind und welche Felder nicht automatisch überschrieben werden dürfen.",
+      title: "CRM-Objekte und Felder prüfen",
+      text: "Wir prüfen, welche Daten relevant sind und welche Felder nicht automatisch überschrieben werden dürfen.",
       items: [
         "Kontakte, Firmen, Deals, Tickets oder Aufgaben",
         "Pflichtfelder und Datenqualität",
@@ -72,7 +96,7 @@ const faqs = [
     },
     {
       title: "KI-Aktionen begrenzen",
-      text: "Der Agent darf lesen, zusammenfassen und vorbereiten. Schreibzugriffe bekommen klare Regeln und Freigaben.",
+      text: "Der Agent darf lesen, zusammenfassen und vorbereiten. Schreibzugriffe bekommen feste Regeln und Freigaben.",
       items: [
         "Vorschlagsmodus für sensible Änderungen",
         "Freigabe vor externen Nachrichten",
@@ -81,7 +105,7 @@ const faqs = [
     },
     {
       title: "Cloud-Tools bewusst anbinden",
-      text: "Kalender, Postfach, Dokumente und Projekttools werden nur angebunden, wenn sie für den CRM-Ablauf wirklich gebraucht werden.",
+      text: "Kalender, Postfach, Dokumente und Projekttools werden nur angebunden, wenn der CRM-Ablauf sie braucht.",
       items: [
         "Schnittstellen und Berechtigungen prüfen",
         "Datenminimierung einhalten",
@@ -90,10 +114,10 @@ const faqs = [
     },
   ]}
   proofTitle="CRM und KI sollen Nacharbeit reduzieren, nicht Datenchaos erzeugen."
-  proofText="Der richtige Start ist meistens ein begrenzter CRM-Ablauf mit hohem Volumen: Leads sortieren, Aufgaben vorbereiten, Follow-ups prüfen oder Supportfälle sauber übergeben."
+  proofText="Der richtige Start ist meistens ein begrenzter CRM-Ablauf mit hohem Volumen: Leads sortieren, Aufgaben vorbereiten, Follow-ups prüfen oder Supportfälle mit Prüfung übergeben."
   proofItems={[
     {
-      title: "Führendes System bleibt klar",
+      title: "Führendes System bleibt stabil",
       text: "Das CRM ist weiterhin die Quelle. KI bereitet vor und dokumentiert.",
     },
     {
@@ -102,7 +126,7 @@ const faqs = [
     },
     {
       title: "Cloud-Integration bleibt schlank",
-      text: "Nur die Systeme werden angebunden, die den Ablauf wirklich verbessern.",
+      text: "Nur die Systeme werden angebunden, die den Ablauf verbessern.",
     },
   ]}
   linksTitle="Passende Vertiefungen"
@@ -110,7 +134,7 @@ const faqs = [
     {
       href: "/blog/ki-integration-bestehende-systeme",
       label: "Bestehende Systeme",
-      text: "Wie CRM, E-Mail, Kalender und Buchhaltung sauber in KI-Workflows passen.",
+      text: "Wie CRM, E-Mail, Kalender und Buchhaltung in KI-Workflows passen.",
     },
     {
       href: "/ki-agenten-kmu",
@@ -124,6 +148,6 @@ const faqs = [
     },
   ]}
   faqs={faqs}
-  finalTitle="Lass uns deinen CRM-Ablauf sauber eingrenzen."
+  finalTitle="Lass uns deinen CRM-Ablauf eingrenzen."
   finalDescription="Wir prüfen, welche CRM-Daten führend sind, wo Nacharbeit entsteht und welche KI-Aktionen sinnvoll vorbereitet werden können."
 />

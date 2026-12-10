@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import LandingHeroSection from "../components/LandingHeroSection.astro";
+import SeoContentHeroSection from "../components/SeoContentHeroSection.astro";
 import UseCaseCardsSection from "../components/UseCaseCardsSection.astro";
 import FAQ from "../components/FAQ.astro";
 import LeadCaptureSection from "../components/LeadCaptureSection.astro";
@@ -16,7 +16,7 @@ const useCases = [
     icon: "mail",
   },
   {
-    title: "Lead-Follow-up, das wirklich läuft",
+    title: "Lead-Follow-up, das nicht liegen bleibt",
     description:
       "Angebote, Nachfassen und Terminabstimmungen laufen automatisch, ohne dass du an jede Erinnerung denken musst.",
     outcome: "Mehr Abschlüsse ohne mehr Aufwand.",
@@ -25,8 +25,8 @@ const useCases = [
   {
     title: "Dokumente und Rechnungen automatisieren",
     description:
-      "Rechnungen, Angebote und Belege werden ausgelesen, korrekt abgelegt und sauber an dein System übergeben.",
-    outcome: "Weniger Admin, sauberer Monatsabschluss.",
+      "Rechnungen, Angebote und Belege werden ausgelesen, korrekt abgelegt und an dein System übergeben.",
+    outcome: "Weniger Admin, besser vorbereiteter Monatsabschluss.",
     icon: "document",
   },
 ];
@@ -39,21 +39,21 @@ const processSteps = [
       "Wir schauen, wo du als Selbstständiger täglich am meisten Zeit verlierst und definieren den besten Startpunkt.",
     details: [
       "15 Minuten Intake zu deinem Alltag",
-      "Klarer Startpunkt mit messbarem Ziel",
+      "Startpunkt mit messbarem Ziel",
       "Abstimmung der Tools und Datenquellen",
     ],
     duration: "2 bis 4 Tage",
-    result: "Du hast einen klaren Plan, was zuerst automatisiert wird.",
+    result: "Du weißt, was zuerst automatisiert wird.",
   },
   {
     number: 2,
     title: "Automatisierung aufsetzen",
     description:
-      "Wir bauen den Ablauf, verbinden deine Tools und testen mit echten Fällen aus deinem Alltag.",
+      "Wir bauen den Ablauf, verbinden deine Tools und testen mit realen Fällen aus deinem Alltag.",
     details: [
       "Automatisierung mit Regeln",
       "KI versteht Kontext und macht Vorschläge",
-      "Tests mit echten Anfragen und Dokumenten",
+      "Tests mit realen Anfragen und Dokumenten",
       "Feinschliff für Sonderfälle",
     ],
     duration: "1 bis 3 Wochen",
@@ -83,35 +83,65 @@ const faqs = [
   {
     question: "Welche Tools lassen sich verbinden?",
     answer:
-      "Workflows folgen klaren Regeln. KI Agenten verstehen zusätzlich den Kontext, machen Vorschläge und bereiten Aufgaben über mehrere Tools hinweg vor, immer innerhalb fester Grenzen und mit Freigaben, wenn es sinnvoll ist.",
+      "Typisch sind E-Mail, Kalender, Drive oder OneDrive, CRM, Buchhaltung, Angebots-Tools, Formulare und Projekttools. Wir verbinden nur die Systeme, die dein erster Ablauf braucht.",
   },
   {
     question: "Wie schnell sehe ich erste Entlastung?",
     answer:
-      "Oft innerhalb der ersten 2-4 Wochen. Du bekommst früh einen funktionierenden Ablauf und wir optimieren danach schrittweise.",
+      "Oft innerhalb der ersten 2-4 Wochen. Du bekommst früh einen funktionierenden Ablauf und wir verbessern danach schrittweise.",
   },
   {
     question: "Wie läuft die Umsetzung ab?",
     answer:
-      "Erst definieren wir den Startpunkt, dann bauen wir den Ablauf, testen mit echten Fällen und führen ihn gemeinsam ein. Du bekommst eine kurze, verständliche Übergabe.",
+      "Erst definieren wir den Startpunkt, dann bauen wir den Ablauf, testen mit realen Fällen und führen ihn gemeinsam ein. Du bekommst eine kurze, verständliche Übergabe.",
   },
   {
     question: "Wie bleibt das DSGVO-konform?",
     answer:
-      "Wir beschränken Datenzugriffe, setzen klare Rollenrechte und können EU-Hosting sowie AVV bereitstellen. Du behältst die Kontrolle, welche Daten verarbeitet werden.",
+      "Wir beschränken Datenzugriffe, setzen feste Rollenrechte und können EU-Hosting sowie AVV bereitstellen. Du behältst die Kontrolle, welche Daten verarbeitet werden.",
   },
   {
     question: "Muss ich technisches Know-how mitbringen?",
     answer:
       "Nein. Du lieferst nur Kontext und Beispiele, wir übernehmen den Rest. Am Ende verstehst du den Ablauf und kannst ihn selbst steuern.",
   },
+  {
+    question: "Kann ein KI-Agent mein Postfach vorsortieren?",
+    answer:
+      "Ja. Der Agent kann Anfragen erkennen, Dringlichkeit markieren, Antwortentwürfe vorbereiten und Aufgaben an CRM, Kalender oder Projekttool übergeben. Versand oder sensible Aussagen bleiben bei dir.",
+  },
+  {
+    question: "Hilft ein Agent bei Angeboten und Rechnungen?",
+    answer:
+      "Er kann Informationen sammeln, Dokumente vorbereiten, Belege benennen, Rechnungsdaten extrahieren und Sonderfälle markieren. Alles, was rechtlich oder finanziell wirkt, bekommt einen Freigabepunkt.",
+  },
+  {
+    question: "Was ist besser: kleiner Workflow oder kompletter KI-Assistent?",
+    answer:
+      "Für Selbstständige ist ein begrenzter Workflow meistens der bessere Start. Erst wenn ein Ablauf zuverlässig läuft, erweitern wir ihn auf weitere Aufgaben oder verbinden zusätzliche Tools.",
+  },
+  {
+    question: "Kann ich den Agenten später erweitern?",
+    answer:
+      "Ja. Wir bauen den ersten Ablauf so, dass weitere Schritte anschließen können: Follow-ups, Dokumente, CRM-Pflege, Terminabstimmung oder Reporting. Erweiterung passiert nach Nutzungsdaten, nicht nach Bauchgefühl.",
+  },
+  {
+    question: "Wie verhindere ich, dass KI falsche Antworten verschickt?",
+    answer:
+      "Externe Nachrichten laufen im Entwurfs- oder Freigabemodus. Der Agent darf vorbereiten, aber nicht blind senden. Zusätzlich arbeiten wir mit Quellen, Regeln und Stopps für unsichere Fälle.",
+  },
+  {
+    question: "Lohnt sich das auch bei wenig Anfragevolumen?",
+    answer:
+      "Ja, wenn die Arbeit regelmäßig stört oder Folgeaufgaben erzeugt. Bei sehr niedrigem Volumen starten wir kleiner und prüfen, ob ein Check, eine Vorlage oder ein einfacher Workflow reicht.",
+  },
 ];
 ---
 
 <Base
   title="KI-Agenten für Selbstständige: Postfach, Backoffice und Freigaben | codariq"
-  description="Kontrollierbare KI-Agenten für Selbstständige: Postfach sortieren, Follow-ups vorbereiten, Dokumente übergeben und kritische Aktionen sauber freigeben."
-  keywords="KI Agenten für Selbstständige, kontrollierbare KI Agenten, Postfach sortieren, Backoffice Agent, E Mail Triage, Follow ups vorbereiten, Angebote vorbereiten, Rechnungen verarbeiten, Freigaben KI Agent"
+  description="Kontrollierbare KI-Agenten für Selbstständige: Postfach sortieren, Follow-ups vorbereiten, Dokumente übergeben und kritische Aktionen mit Prüfung freigeben."
+  keywords="KI Agenten für Selbstständige, kontrollierbare KI Agenten, Postfach sortieren, Backoffice Agent, E-Mail sortieren, Follow ups vorbereiten, Angebote vorbereiten, Rechnungen verarbeiten, Freigaben KI Agent"
   ogImage="/images/hero/hero2.webp"
 >
   <BreadcrumbSchema
@@ -124,11 +154,11 @@ const faqs = [
   />
   <FAQSchema faqs={faqs} />
 
-  <LandingHeroSection
+  <SeoContentHeroSection
     title="KI-Agenten für Selbstständige, die vorarbeiten statt alles zu übernehmen"
     subtitle="Postfach, Follow-ups und Backoffice fressen den Tag. Wir bauen Agenten, die sortieren, vorbereiten und anhalten, wenn eine Freigabe oder Entscheidung nötig ist."
     heroImage="/images/hero/hero2.webp"
-    primaryCTA="Ablauf einordnen"
+    primaryCTA="Jetzt anfragen"
     primaryCTALink="/#final-cta"
     secondaryCTA="Beispiele ansehen"
     secondaryCTALink="#use-cases"
@@ -168,11 +198,12 @@ const faqs = [
         <div class="bg-white rounded-xl p-5 sm:p-6 border border-gray-200">
           <p class="micro-title text-orange-600 mb-2">Worauf wir achten</p>
           <h3 class="text-base sm:text-lg font-black text-gray-900 mb-3">
-            Damit der Agent sauber arbeiten kann
+            Damit der Agent im Alltag trägt
           </h3>
           <ul class="space-y-2 text-sm sm:text-base font-medium text-gray-600">
             <li>
-              Der Ablauf bekommt klare Datenquellen und Verantwortlichkeiten
+              Der Ablauf bekommt verlässliche Datenquellen und
+              Verantwortlichkeiten
             </li>
             <li>Freigaben werden dort eingebaut, wo etwas nach außen wirkt</li>
             <li>Sonderfälle werden markiert statt blind ausgeführt</li>
@@ -184,8 +215,8 @@ const faqs = [
       <p
         class="text-sm sm:text-base font-semibold text-gray-700 text-center mt-6"
       >
-        Ziel ist nicht mehr Tools, sondern weniger Handarbeit, damit du mehr
-        Zeit für Kunden und Umsatz hast.
+        Ziel ist weniger Handarbeit, damit du mehr Zeit für Kunden und Umsatz
+        hast.
       </p>
     </div>
   </section>
@@ -203,7 +234,7 @@ const faqs = [
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         <div class="bg-gray-50 rounded-xl p-5 sm:p-6 border border-gray-200">
           <h3 class="text-base sm:text-lg font-black text-gray-900 mb-2">
-            Klarer Tagesabschluss
+            Tagesabschluss ohne Nacharbeit
           </h3>
           <p
             class="text-sm sm:text-base font-medium text-gray-600 leading-relaxed"
@@ -277,7 +308,7 @@ const faqs = [
                 class="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand-light)] flex-shrink-0"
               ></span>
               <span
-                >Klare Rollen und Rechte: wer darf sehen, wer darf auslösen, wer
+                >Feste Rollen und Rechte: wer darf sehen, wer darf auslösen, wer
                 darf freigeben</span
               >
             </li>
@@ -286,8 +317,8 @@ const faqs = [
                 class="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand-light)] flex-shrink-0"
               ></span>
               <span
-                >Nachvollziehbarkeit: Logs, Status und klare Übergaben statt
-                Blackbox</span
+                >Nachvollziehbarkeit: Logs, Status und belegte Übergaben statt
+                Rätselraten</span
               >
             </li>
             <li class="flex items-start gap-2">
@@ -295,8 +326,8 @@ const faqs = [
                 class="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand-light)] flex-shrink-0"
               ></span>
               <span
-                >Ausnahmen: wenn etwas unklar ist, wird es markiert statt blind
-                ausgeführt</span
+                >Ausnahmen: wenn etwas nicht eindeutig ist, wird es markiert
+                statt blind ausgeführt</span
               >
             </li>
           </ul>
@@ -335,7 +366,7 @@ const faqs = [
                 class="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--color-brand-light)] flex-shrink-0"
               ></span>
               <span
-                >Saubere Trennung: Test, Live, und klare Zuständigkeiten</span
+                >Getrennte Phasen: Test, Live und geregelte Zuständigkeiten</span
               >
             </li>
           </ul>
@@ -424,8 +455,8 @@ const faqs = [
   </section>
 
   <LeadCaptureSection
-    title="Lass uns deinen ersten Agenten sauber eingrenzen"
-    description="Wir klären Startpunkt, Datenwege, Freigaben und den kleinsten Ablauf, der dir im Alltag wirklich Arbeit abnimmt."
+    title="Lass uns deinen ersten Agenten eingrenzen"
+    description="Wir prüfen Startpunkt, Datenwege, Freigaben und den kleinsten Ablauf, der dir im Alltag Arbeit abnimmt."
   />
 
   <FAQ

@@ -21,7 +21,7 @@ export interface Props {
 
 const {
   title,
-  description = "Wir bauen kontrollierbare KI-Agenten für echte Arbeit: von n8n-basierten Startabläufen bis zu Agentenbetrieb mit Rollen, Freigaben, Logs und DSGVO-orientierter Integration.",
+  description = "Wir bauen kontrollierbare KI-Agenten für konkrete Arbeit: von n8n-basierten Startabläufen bis zu Agentenbetrieb mit Rollen, Freigaben, Logs und DSGVO-orientierter Integration.",
   keywords = "kontrollierbare KI Agenten, sichere KI Agenten, KI Agenten KMU, KI Agenten Selbstständige, DSGVO KI Agenten, EU AI Act KI Agenten, n8n KI Agent, OpenClaw Setup, KI Agenten Setup, KI Integration bestehende Systeme, Human-in-the-loop Freigaben, Agenten mit Grenzen, Backoffice Agent",
   ogImage,
   article,
@@ -40,6 +40,11 @@ if (pathname.endsWith(".html")) {
 if (pathname !== "/" && pathname.endsWith("/")) {
   pathname = pathname.slice(0, -1);
 }
+// Astro's static build renders the homepage from /index; keep public signals on root.
+if (pathname === "/index") {
+  pathname = "/";
+}
+const showAcademyNotice = pathname === "/";
 const solidNavBackgroundRoutes = new Set([
   "/impressum",
   "/datenschutz",
@@ -447,6 +452,33 @@ const ccm19ScriptSrc =
       }
     </style>
 
+    <style is:inline data-codariq-mobile-header>
+      @media (width < 40rem) {
+        #main-nav {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+        }
+        #main-nav [data-nav-slot="menu"] {
+          grid-column: 1;
+          justify-self: start;
+        }
+        #main-nav [data-nav-slot="logo"] {
+          grid-column: 2;
+          justify-self: center;
+        }
+        #main-nav [data-nav-slot="actions"] {
+          grid-column: 3;
+          justify-self: end;
+        }
+        #mobile-menu-button {
+          display: grid;
+          place-items: center;
+          min-inline-size: 44px;
+          min-block-size: 44px;
+        }
+      }
+    </style>
+
     <!-- Enhanced Structured Data -->
     <!-- WebSite Schema -->
     <script type="application/ld+json">
@@ -472,7 +504,7 @@ const ccm19ScriptSrc =
         "@type": "Organization",
         "name": "codariq",
         "alternateName": "codariq",
-        "description": "Codariq plant und baut KI-Agenten, digitale Assistenten und Agenten-Stacks für echte Arbeit: mit Aufgabenraum, Rollen, Freigaben, Logs und DSGVO-orientierten Datenflüssen.",
+        "description": "Codariq plant und baut KI-Agenten, digitale Assistenten und Agenten-Stacks für konkrete Arbeit: mit Aufgabenraum, Rollen, Freigaben, Logs und DSGVO-orientierten Datenflüssen.",
         "url": "https://codariq.de",
         "image": "https://codariq.de/images/hero/hero2.webp",
         "foundingDate": "2025",
@@ -529,7 +561,7 @@ const ccm19ScriptSrc =
           "Datenflüsse für KI-Agenten",
           "KI-Agenten-Setups mit OpenClaw",
           "n8n KI-Agenten",
-          "E-Mail-Triage mit KI-Agenten",
+          "E-Mails mit KI-Agenten sortieren",
           "Dokumenten-Verarbeitung mit Freigaben",
           "Backoffice-Agenten",
           "Agenten mit Grenzen",
@@ -576,7 +608,7 @@ const ccm19ScriptSrc =
               "itemOffered": {
                 "@type": "Service",
                 "name": "Erster Einsatz",
-                "description": "Ein begrenzter KI-Agenten-Ablauf mit bis zu 3 verbundenen Arbeitsschritten, vorhandenen Systemen, Freigaben, Sonderfällen und Tests mit echten Beispielen.",
+                "description": "Ein begrenzter KI-Agenten-Ablauf mit bis zu 3 verbundenen Arbeitsschritten, vorhandenen Systemen, Freigaben, Sonderfällen und Tests mit realen Beispielen.",
                 "provider": {
                   "@type": "Organization",
                   "name": "codariq"
@@ -631,7 +663,7 @@ const ccm19ScriptSrc =
         "@context": "https://schema.org",
         "@type": "SpecialAnnouncement",
         "name": "Kostenloser KI-Agenten-Check",
-        "text": "Erhalten Sie eine kostenlose Einordnung, welcher KI-Agent echte Arbeit übernehmen kann und welche Datenwege, Rollen und Freigaben vorher geklärt werden müssen.",
+        "text": "Erhalten Sie eine kostenlose Einordnung, welcher KI-Agent konkrete Arbeit übernehmen kann und welche Datenwege, Rollen und Freigaben vorher geklärt werden müssen.",
         "category": "https://www.wikidata.org/wiki/Q186386",
         "datePosted": "2026-01-29",
         "expires": "2026-12-31",
@@ -738,6 +770,78 @@ const ccm19ScriptSrc =
 
       gtag("config", "G-PV0P0WH6KY");
     </script>
+    <link rel="stylesheet" href="/mobile-contact-v2.css" />
+    <style is:inline data-academy-nav-style>
+      @media (40rem <= width < 64rem) {
+        #main-nav {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          gap: 12px;
+        }
+
+        #nav-links {
+          gap: 14px;
+          white-space: nowrap;
+        }
+
+        #nav-links > a {
+          margin-inline: 0;
+        }
+
+        #main-nav [data-nav-slot="actions"] > div {
+          display: none;
+        }
+      }
+    </style>
+    {
+      showAcademyNotice && (
+        <style is:inline data-academy-notice-style>
+          [data-academy-notice-header] {
+            will-change: auto;
+          }
+
+          .academy-notice {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 14px;
+            min-height: 44px;
+            padding: 10px 16px;
+            background: #f3cf69;
+            color: #342818;
+            font-size: 15px;
+            line-height: 1.35;
+            text-align: center;
+            text-decoration: none;
+          }
+
+          .academy-notice strong {
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+          }
+
+          .academy-notice:focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: -3px;
+          }
+
+          @media (width < 40rem) {
+            [data-academy-notice-header] {
+              background: #f7fafc !important;
+              backdrop-filter: none;
+              -webkit-backdrop-filter: none;
+            }
+
+            .academy-notice {
+              flex-direction: column;
+              gap: 2px;
+              font-size: 14px;
+            }
+          }
+        </style>
+      )
+    }
   </head>
 
   <body
@@ -756,15 +860,54 @@ const ccm19ScriptSrc =
     <div class="min-h-screen flex flex-col">
       <header
         class={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${forceNavSolid ? "nav-scrolled" : ""}`}
-        style="position: fixed !important; transform: translateY(0) !important;"
+        data-academy-notice-header={showAcademyNotice ? "" : undefined}
+        style={showAcademyNotice
+          ? "position: sticky !important;"
+          : "position: fixed !important; transform: translateY(0) !important;"}
       >
         <!-- Header content will be added here -->
         <nav
           class="max-w-8xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-16 h-14 sm:h-16 flex items-center justify-between sm:grid sm:grid-cols-3 relative"
           id="main-nav"
         >
-          <!-- Left: Logo -->
-          <div class="flex items-center justify-start">
+          <!-- Mobile: Menu on the left -->
+          <div class="sm:hidden" data-nav-slot="menu">
+            <button
+              id="mobile-menu-button"
+              class="p-2 text-[#0b1220] hover:text-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#14b8a6] rounded-md"
+              aria-label="Menu öffnen"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              <svg
+                class="menu-icon w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+              <svg
+                class="close-icon hidden w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Logo: Left on desktop, centered on mobile -->
+          <div class="flex items-center justify-start" data-nav-slot="logo">
             <a href="/" class="hover:opacity-90 transition-all duration-300">
               <img
                 id="nav-logo"
@@ -800,49 +943,15 @@ const ccm19ScriptSrc =
               >Referenzen</a
             >
             <a
-              href="/#final-cta"
+              href="/akademie"
               class="nav-link transition-colors font-medium text-sm md:text-base"
-              >Kontakt</a
+              aria-current={pathname === "/akademie" ? "page" : undefined}
+              >KI-Akademie</a
             >
-          </div>
-
-          <!-- Mobile: Centered Burger Menu -->
-          <div class="absolute left-1/2 -translate-x-1/2 sm:hidden">
-            <button
-              id="mobile-menu-button"
-              class="p-2 text-[#0b1220] hover:text-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#14b8a6] rounded-md"
-              aria-label="Menu öffnen"
-              aria-expanded="false"
-            >
-              <svg
-                class="menu-icon w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 6h16M4 12h16M4 18h16"></path>
-              </svg>
-              <svg
-                class="close-icon hidden w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
-            </button>
           </div>
 
           <!-- Right: Social Icons + CTA Button -->
-          <div class="flex items-center justify-end gap-4">
+          <div class="flex items-center justify-end gap-4" data-nav-slot="actions">
             <!-- Social Icons (Desktop only) -->
             <div class="hidden md:flex items-center gap-3">
               <!-- LinkedIn Icon -->
@@ -880,10 +989,10 @@ const ccm19ScriptSrc =
 
             <!-- CTA Button -->
             <a
-              href="/#final-cta"
+              href="/#contact-form"
               class="bg-[#0b1220] text-white px-3 sm:px-4 md:px-6 py-2 rounded-md hover:bg-[#14332f] transition-colors duration-200 font-black text-xs sm:text-sm md:text-base cta-button"
             >
-              <span class="hidden sm:inline">Termin buchen</span>
+              <span class="hidden sm:inline">Kontakt aufnehmen</span>
               <span class="sm:hidden">Kontakt</span>
             </a>
           </div>
@@ -911,13 +1020,26 @@ const ccm19ScriptSrc =
               >Referenzen</a
             >
             <a
-              href="/#final-cta"
+              href="/akademie"
               class="block text-gray-800 hover:text-gray-600 transition-colors font-medium py-2"
-              >Kontakt</a
+              aria-current={pathname === "/akademie" ? "page" : undefined}
+              >KI-Akademie</a
             >
           </div>
         </div>
       </header>
+
+      {
+        showAcademyNotice && (
+          <a
+            class="academy-notice"
+            href="https://freie-ki-akademie.vercel.app/kurse/oeffentlich/ai-agents/auftrag-und-vorschlag"
+          >
+            <span>Neu in der KI-Akademie</span>
+            <strong>Was darf ein KI-Agent entscheiden?&nbsp; <span aria-hidden="true">→</span></strong>
+          </a>
+        )
+      }
 
       <main class="flex-1" id="main-content" role="main">
         <slot />
@@ -1093,6 +1215,13 @@ const ccm19ScriptSrc =
             <div class="text-left">
               <h3 class="font-semibold text-gray-100 mb-4">Unternehmen</h3>
               <ul class="space-y-2 text-gray-300 mb-6">
+                <li>
+                  <a
+                    href="/akademie"
+                    class="hover:text-[#5eead4] transition-colors"
+                    >Freie KI-Akademie</a
+                  >
+                </li>
                 <li>
                   <a
                     href="/impressum"
@@ -1331,6 +1460,73 @@ const ccm19ScriptSrc =
             }
           }
 
+          const homeScrollStorageKey = "codariq:home-scroll-position";
+          const isHomePath = (path: string) =>
+            path === "/" || path === "/index.html";
+          const isHomepage = isHomePath(window.location.pathname);
+
+          const saveHomepageScroll = () => {
+            if (!isHomepage || window.location.hash) return;
+
+            try {
+              sessionStorage.setItem(
+                homeScrollStorageKey,
+                JSON.stringify({
+                  y: Math.max(0, window.scrollY),
+                  timestamp: Date.now(),
+                }),
+              );
+            } catch {
+              // Ignore storage restrictions.
+            }
+          };
+
+          if (isHomepage && !window.location.hash) {
+            try {
+              const rawHomeScroll =
+                sessionStorage.getItem(homeScrollStorageKey);
+              const navigationEntry = performance.getEntriesByType(
+                "navigation",
+              )[0] as PerformanceNavigationTiming | undefined;
+              const cameFromSameSite =
+                document.referrer.startsWith(window.location.origin) &&
+                !isHomePath(new URL(document.referrer).pathname);
+
+              if (
+                rawHomeScroll &&
+                (navigationEntry?.type === "back_forward" || cameFromSameSite)
+              ) {
+                const stored = JSON.parse(rawHomeScroll) as {
+                  y?: number;
+                  timestamp?: number;
+                };
+                const isFresh =
+                  typeof stored.timestamp === "number" &&
+                  Date.now() - stored.timestamp < 30 * 60 * 1000;
+
+                if (isFresh && typeof stored.y === "number" && stored.y > 0) {
+                  const restoreHomepageScroll = () => {
+                    const html = document.documentElement;
+                    const previousBehavior = html.style.scrollBehavior;
+                    html.style.scrollBehavior = "auto";
+                    window.scrollTo(0, stored.y ?? 0);
+                    html.style.scrollBehavior = previousBehavior;
+                  };
+
+                  requestAnimationFrame(() => {
+                    requestAnimationFrame(restoreHomepageScroll);
+                  });
+                }
+              }
+            } catch {
+              sessionStorage.removeItem(homeScrollStorageKey);
+            }
+          }
+
+          window.addEventListener("pagehide", saveHomepageScroll, {
+            passive: true,
+          });
+
           // Footer Newsletter form submission with webhook
           if (
             footerNewsletterForm &&
@@ -1484,9 +1680,18 @@ const ccm19ScriptSrc =
                 const href = this.getAttribute("href");
                 if (!href) return;
 
-                const targetId = href.startsWith("/#")
-                  ? href.substring(2)
-                  : href.substring(1);
+                const targetUrl = new URL(href, window.location.href);
+                const targetPath = targetUrl.pathname;
+                const currentPath = window.location.pathname;
+                const samePage =
+                  targetUrl.origin === window.location.origin &&
+                  targetPath === currentPath;
+
+                if (!samePage) return;
+
+                const targetId = decodeURIComponent(targetUrl.hash.slice(1));
+                if (!targetId) return;
+
                 const targetElement = document.getElementById(targetId);
 
                 if (targetElement) {
@@ -1520,7 +1725,7 @@ const ccm19ScriptSrc =
                   });
 
                   // Update URL without causing a jump
-                  window.history.pushState({}, "", href);
+                  window.history.pushState({}, "", targetUrl.hash);
                 }
               },
             );
@@ -1543,5 +1748,12 @@ const ccm19ScriptSrc =
         });
       </script>
     </div>
+    <a id="floating-contact" href="/#final-cta" hidden>
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.7 7.7 0 0 1-3.1-.65L5 20l1.58-4.1A7.5 7.5 0 1 1 20 11.5Z" />
+      </svg>
+      Jetzt kontaktieren
+    </a>
+    <script is:inline src="/mobile-contact-v1.js" defer></script>
   </body>
 </html>

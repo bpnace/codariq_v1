@@ -11,7 +11,7 @@ const faqs = [
   {
     question: "Was prüft ihr zuerst?",
     answer:
-      "Wir trennen sichtbare Symptome von Ursachen: Datenqualität, Prompt-Logik, Tool-Übergaben, Freigaben, Logs, Verantwortlichkeit und tatsächliche Nutzung im Alltag.",
+      "Wir trennen sichtbare Symptome von Ursachen: Datenqualität, Prompt-Logik, Tool-Übergaben, Freigaben, Logs, Verantwortlichkeit und Nutzung im Alltag.",
     category: "Audit",
   },
   {
@@ -23,8 +23,32 @@ const faqs = [
   {
     question: "Wie schnell gibt es eine Einschätzung?",
     answer:
-      "Für einen ersten Schnellcheck reichen oft Beispiele, Fehlermuster, Zielzustand und ein Blick auf den aktuellen Ablauf. Danach ist klarer, ob Remediation oder Neubau sinnvoll ist.",
+      "Für einen ersten Schnellcheck reichen oft Beispiele, Fehlermuster, Zielzustand und ein Blick auf den aktuellen Ablauf. Danach lässt sich besser einschätzen, ob Remediation oder Neubau sinnvoll ist.",
     category: "Ablauf",
+  },
+  {
+    question: "Woran erkennt man ein gescheitertes KI-Projekt?",
+    answer:
+      "Typische Signale sind Demo-Ergebnisse ohne Alltagsnutzen, fehlende Quellen, unzuverlässige Übergaben, zu großer Scope, niemand im Betrieb und Nutzer, die wieder auf manuelle Arbeit zurückfallen.",
+    category: "Einordnung",
+  },
+  {
+    question: "Was bedeutet KI-Remediation im Ablauf?",
+    answer:
+      "KI-Remediation heißt: Ursache finden, Ablauf kleiner schneiden, Daten und Prompts reparieren, Übergaben stabilisieren und Betrieb festlegen. Es ist kein weiterer Feature-Ausbau, sondern ein Reparaturpfad.",
+    category: "Remediation",
+  },
+  {
+    question: "Wann sollte ein KI-Projekt gestoppt werden?",
+    answer:
+      "Ein Stopp ist sinnvoll, wenn der Nutzen nicht messbar ist, Datenquellen fehlen, Risiken zu hoch sind oder der Ablauf keine wiederkehrende Arbeit löst. Dann ist eine bewusst kleinere Version besser als weiteres Budget.",
+    category: "Entscheidung",
+  },
+  {
+    question: "Welche Unterlagen helfen beim Projekt-Audit?",
+    answer:
+      "Hilfreich sind Beispielausgaben, Fehlermuster, Prompts, Datenquellen, aktuelle Workflows, Zielbild, Nutzerfeedback und Angaben dazu, wo heute manuell nachgearbeitet wird.",
+    category: "Audit",
   },
 ];
 ---
@@ -42,18 +66,18 @@ const faqs = [
   secondaryCTALink="/blog/ki-remediation-projekte-retten"
   introEyebrow="Projektrettung"
   introTitle="Nicht jedes KI-Projekt muss weggeworfen werden"
-  introText="Viele gescheiterte KI-Projekte haben keinen falschen Kern. Sie sind zu groß gestartet, schlecht integriert oder operativ nicht klar besessen."
+  introText="Viele gescheiterte KI-Projekte haben keinen falschen Kern. Sie sind zu groß gestartet, schlecht integriert oder operativ ohne festen Owner."
   cards={[
     {
       title: "Demo läuft, Alltag nicht",
-      text: "Der Ablauf funktioniert mit perfekten Beispielen, bricht aber bei echten Fällen, Sonderfällen oder wechselnden Daten ab.",
+      text: "Der Ablauf funktioniert mit perfekten Beispielen, bricht aber bei realen Fällen, Sonderfällen oder wechselnden Daten ab.",
     },
     {
       title: "Niemand vertraut dem Ergebnis",
-      text: "Antworten sind schwer prüfbar, Quellen fehlen oder Freigaben sind nicht sauber geregelt.",
+      text: "Antworten sind schwer prüfbar, Quellen fehlen oder Freigaben sind nicht verbindlich geregelt.",
     },
     {
-      title: "Betrieb ist unklar",
+      title: "Betrieb hat keinen Owner",
       text: "Niemand prüft Fehler, pflegt Quellen, misst Nutzung oder entscheidet über neue Anforderungen.",
     },
   ]}
@@ -63,7 +87,7 @@ const faqs = [
   steps={[
     {
       title: "Symptome sammeln",
-      text: "Wir erfassen, wann der Fehler auftritt, welche Beispiele betroffen sind und welche Ergebnisse wirklich unbrauchbar sind.",
+      text: "Wir erfassen, wann der Fehler auftritt, welche Beispiele betroffen sind und welche Ergebnisse im Alltag unbrauchbar sind.",
       items: [
         "Fehlermuster und Beispiele",
         "Nutzung und manuelle Nacharbeit",
@@ -75,13 +99,13 @@ const faqs = [
       text: "Dann trennen wir Datenproblem, Scopeproblem, Promptproblem, Integrationsproblem und Betriebsproblem.",
       items: [
         "Quellen und Zugriff prüfen",
-        "Prompts und Agenten-Grenzen prüfen",
+        "Prompts und Agenten-Zugriff prüfen",
         "Übergabe an CRM, Postfach, Dateiablage oder Tool prüfen",
       ],
     },
     {
       title: "Reparaturpfad entscheiden",
-      text: "Am Ende steht eine klare Entscheidung: kleiner schneiden, stabilisieren, ersetzen oder stoppen.",
+      text: "Am Ende steht eine verbindliche Entscheidung: kleiner schneiden, stabilisieren, ersetzen oder stoppen.",
       items: [
         "Kurzfristige Fixes",
         "30-Tage-Stabilisierung",
@@ -90,7 +114,7 @@ const faqs = [
     },
   ]}
   proofTitle="Gute Projektrettung spart Umwege."
-  proofText="Der größte Fehler bei festgefahrenen KI-Projekten ist ein weiterer Feature-Ausbau. Erst muss klar sein, was wirklich kaputt ist und welche kleinere Version im Alltag Vertrauen zurückholt."
+  proofText="Der größte Fehler bei festgefahrenen KI-Projekten ist ein weiterer Feature-Ausbau. Erst muss sichtbar sein, wo der Bruch liegt und welche kleinere Version im Alltag Vertrauen zurückholt."
   proofItems={[
     {
       title: "Scope runter",
@@ -101,7 +125,7 @@ const faqs = [
       text: "Viele Fehler kommen aus Quellen, Zugriffsrechten oder veralteten Informationen, nicht aus dem Modell.",
     },
     {
-      title: "Betrieb klären",
+      title: "Betrieb ordnen",
       text: "Owner, Logs, Review-Rhythmus und Freigaben entscheiden, ob das Projekt dauerhaft hält.",
     },
   ]}
