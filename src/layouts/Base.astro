@@ -806,6 +806,7 @@ const ccm19ScriptSrc =
             justify-content: center;
             gap: 4px 14px;
             min-height: 44px;
+            margin-block-start: 4rem;
             padding: 10px 16px;
             background: #f3cf69;
             color: #342818;
@@ -836,6 +837,7 @@ const ccm19ScriptSrc =
             .academy-notice {
               flex-direction: column;
               gap: 2px;
+              margin-block-start: 3.5rem;
               font-size: 14px;
             }
           }
@@ -861,9 +863,7 @@ const ccm19ScriptSrc =
       <header
         class={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${forceNavSolid ? "nav-scrolled" : ""}`}
         data-academy-notice-header={showAcademyNotice ? "" : undefined}
-        style={showAcademyNotice
-          ? "position: sticky !important;"
-          : "position: fixed !important; transform: translateY(0) !important;"}
+        style="position: fixed !important; transform: translateY(0) !important;"
       >
         <!-- Header content will be added here -->
         <nav
